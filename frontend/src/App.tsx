@@ -227,8 +227,13 @@ function App() {
                     {chat.length === 0 && <div className="leon-welcome"><Sparkles size={16}/><p>What would you like to work through? I don’t yet have access to your courses, tasks, or calendar—so I’ll stick to the context you share here.</p></div>}
                     {chat.map(turn => (
                       <article key={turn.id} className={`chat-turn ${turn.role} ${turn.state}`}>
-                        <div className="chat-turn-meta"><span>{turn.role === 'assistant' ? 'LEON' : 'YOU'}</span>{turn.state === 'sending' && <small>Sending…</small>}{turn.state === 'failed' && <small>Not delivered</small>}</div>
-                        <p>{turn.content}</p>
+                        {turn.role === 'assistant' && (
+                          <img className="assistant-chat-avatar" src="/leon/chat-state.svg" alt="" aria-hidden="true" />
+                        )}
+                        <div className="chat-turn-body">
+                          <div className="chat-turn-meta"><span>{turn.role === 'assistant' ? 'LEON' : 'YOU'}</span>{turn.state === 'sending' && <small>Sending…</small>}{turn.state === 'failed' && <small>Not delivered</small>}</div>
+                          <p>{turn.content}</p>
+                        </div>
                       </article>
                     ))}
                     {thinking && <div className="thinking-state"><span className="thinking-dots"><i/><i/><i/></span><span>LEON is thinking</span></div>}

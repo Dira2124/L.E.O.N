@@ -471,3 +471,43 @@ body{background:#070d18}
 @keyframes leon-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:640px){.leon-identity-lockup{top:72%}.leon-expansion{max-width:310px;gap:9px}.leon-intro-progress{left:16px;bottom:18px}.leon-cinematic .intro-skip{right:16px;bottom:15px}}
 @media(prefers-reduced-motion:reduce){.leon-cinematic,.leon-cinematic *{animation:none!important;transition:none!important}.leon-cinematic{display:none}}
+
+
+/* LEON assistant avatar — reuse the existing conversational artwork, cropped to a circle. */
+.chat-turn.assistant{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  max-width:96%;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.chat-turn.assistant .assistant-chat-avatar{
+  display:block;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  margin-top:1px;
+  border:1px solid rgba(201,169,106,.42);
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+  background:#07101f;
+  box-shadow:0 0 16px rgba(201,169,106,.12);
+}
+.chat-turn.assistant .chat-turn-body{
+  min-width:0;
+  flex:1;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:color-mix(in srgb,var(--surface) 85%,transparent);
+}
+.chat-turn.assistant .chat-turn-body p{margin:5px 0 0}
+.chat-turn.assistant.sending{opacity:.7}
+.chat-turn.assistant.failed .chat-turn-body{border-color:color-mix(in srgb,#dc9872 45%,var(--line))}
+@media(max-width:680px){
+  .chat-turn.assistant{max-width:100%}
+  .chat-turn.assistant .assistant-chat-avatar{flex-basis:30px;width:30px;height:30px}
+}
