@@ -5,7 +5,7 @@ import { getSupabaseClient } from '../../lib/supabase'
 type Mode = 'month' | 'week' | 'day'
 type EventRow = {
   id: string; user_id: string; title: string; description: string | null
-  event_type: 'fixed_commitment' | 'flexible_session' | 'optional_commitment'
+  event_type: 'fixed_commitment' | 'flexible_session' | 'optional_commitment' | 'deadline'
   starts_at: string | null; ends_at: string | null; start_date: string | null
   end_date_exclusive: string | null; category_id: string | null
 }
@@ -38,7 +38,7 @@ export function CalendarPage({userId}:{userId:string}) {
   const load = useCallback(async () => {
     setBusy(true); setError('')
     const [a,b] = await Promise.all([
-      db.from('calendar_events').select('id,user_id,title,description,event_type,starts_at,ends_at,start_date,end_date_exclusive,category_id').eq('user_id',userId),
+      db.from('calendar_items').select('id,user_id,item_kind,assignment_id,title,description,event_type,starts_at,ends_at,start_date,end_date_exclusive,category_id').eq('user_id',userId),
       db.from('calendar_categories').select('id,name,color').eq('user_id',userId).order('name')
     ])
     if(a.error) setError('Unable to load events: '+a.error.message)
