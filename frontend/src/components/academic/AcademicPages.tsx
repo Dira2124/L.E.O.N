@@ -9,7 +9,7 @@ type Task = { id:string; title:string; description:string|null; course_id:string
 type Mode = 'tasks'|'assignments'
 
 const inputClass = 'academic-input'
-const dateValue = (value:string|null) => value ? new Date(value).toISOString().slice(0,16) : ''
+const dateValue = (value:string|null) => { if(!value)return ''; const date=new Date(value); return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16) }
 
 export function TasksPage({userId}:{userId:string}) {
   const [mode,setMode]=useState<Mode>('tasks')
