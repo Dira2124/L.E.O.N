@@ -565,3 +565,26 @@ body{background:#070d18}
 .app-shell .sidebar .logout-error{display:none!important}
 .app-shell .desktop-menu-wrap{position:relative}
 .app-shell .desktop-menu-panel{position:absolute;top:calc(100% + 12px);left:0;right:auto;z-index:200;width:220px;max-width:calc(100vw - 32px);max-height:min(70vh,360px);overflow:auto;box-sizing:border-box}
+
+
+/* Conversation-first home: let the chat take visual priority after the first message. */
+.desktop-home-content>.leon-stage.has-conversation{min-height:min(68vh,690px)}
+.desktop-home-content .leon-stage.has-conversation .leon-heading-row>div{display:none}
+.desktop-home-content .leon-stage.has-conversation .leon-heading-row{min-height:0;margin:0 0 8px;justify-content:flex-end}
+.desktop-home-content .leon-stage.has-conversation .assistant-label{font-size:8px;opacity:.58}
+.desktop-home-content .leon-stage.has-conversation .leon-transcript{min-height:0;max-height:min(48vh,420px);margin-top:8px}
+.desktop-home-content .leon-stage.has-conversation .leon-welcome{display:none}
+.desktop-home-content .leon-stage.has-conversation .assistant-visual{opacity:.48;transition:opacity .25s ease}
+.desktop-home-content .leon-stage.has-conversation .command-copy{width:62%;padding:clamp(24px,3vw,42px)}
+/* A quieter, more compact navigation dock. */
+.app-shell .sidebar{gap:6px;padding:7px 10px;border-radius:17px;box-shadow:0 12px 38px rgba(0,0,0,.3)}
+.app-shell .sidebar nav{gap:3px}
+.app-shell .sidebar .nav-item,.app-shell .sidebar .dock-settings{width:60px;min-height:52px;padding:5px 4px;gap:3px;border-radius:11px;font-size:10px}
+.app-shell .sidebar .nav-item svg,.app-shell .sidebar .dock-settings svg{width:18px;height:18px}
+@media(max-width:760px){
+ .app-shell .sidebar{padding:5px 6px;border-radius:14px}
+ .app-shell .sidebar .nav-item,.app-shell .sidebar .dock-settings{min-height:46px;font-size:8px}
+ .app-shell .sidebar .nav-item svg,.app-shell .sidebar .dock-settings svg{width:16px;height:16px}
+ .desktop-home-content .leon-stage.has-conversation .command-copy{width:100%;padding:20px 16px}
+ .desktop-home-content .leon-stage.has-conversation .assistant-visual{opacity:.16}
+}
