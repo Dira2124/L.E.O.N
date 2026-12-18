@@ -4,7 +4,7 @@ import { getSupabaseClient } from '../../lib/supabase'
 
 type Mode = 'month' | 'week' | 'day'
 type EventRow = {
-  id: string; user_id: string; title: string; description: string | null
+  id: string; user_id: string; item_kind?: 'event' | 'assignment_deadline'; assignment_id?: string | null; title: string; description: string | null
   event_type: 'fixed_commitment' | 'flexible_session' | 'optional_commitment' | 'deadline'
   starts_at: string | null; ends_at: string | null; start_date: string | null
   end_date_exclusive: string | null; category_id: string | null
