@@ -9,6 +9,7 @@ import { AuthScreen } from './auth/AuthScreen'
 import { useAuth } from './auth/AuthContext'
 import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
+import { CalendarPage } from './components/calendar/CalendarPage'
 
 type NavItem = 'Overview' | 'My tasks' | 'Calendar' | 'Courses'
 type Theme = 'system' | 'light' | 'dark'
@@ -306,7 +307,7 @@ function App() {
             </section>
           )}
 
-          {active === 'Calendar' && <section className="page-section"><div className="eyebrow">YOUR TIME, IN CONTEXT</div><h1>Calendar</h1><p className="muted">Your academic and university commitments will come together here.</p><div className="empty-panel"><CalendarDays size={26}/><h2>Your calendar is not connected yet.</h2><p>Calendar integrations are planned for a later milestone.</p></div></section>}
+          {active === 'Calendar' && user && <CalendarPage userId={user.id} />}
           {active === 'Courses' && <section className="page-section"><div className="eyebrow">YOUR ACADEMIC CONTEXT</div><h1>Courses</h1><p className="muted">LEON will organize information from your university courses here.</p><div className="empty-panel"><GraduationCap size={26}/><h2>No courses connected.</h2><p>Course connections will be added after the core account and data foundations.</p></div></section>}
         </div>
       </main>
