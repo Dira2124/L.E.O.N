@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+**/.env.local
+.DS_Store
+.vscode/
+.idea/
+
+# Additional secret protection
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.tsbuildinfo
