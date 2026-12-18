@@ -10,6 +10,7 @@ import { useAuth } from './auth/AuthContext'
 import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
+import { CoursesPage, TasksPage } from './components/academic/AcademicPages'
 
 type NavItem = 'Overview' | 'My tasks' | 'Calendar' | 'Courses'
 type Theme = 'system' | 'light' | 'dark'
@@ -297,18 +298,10 @@ function App() {
             </>
           )}
 
-          {active === 'My tasks' && (
-            <section className="page-section">
-              <div className="eyebrow">STAY ON TOP OF YOUR WORK</div><h1>My tasks</h1><p className="muted">A simple starting point for your academic workload.</p>
-              <div className="panel task-page-panel">
-                {tasks.map(task => <div className={`task-row ${task.done ? 'task-done' : ''}`} key={task.id}><button className={`task-check ${task.done ? 'checked' : ''}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}>{task.done && <Check size={12}/>}</button><div className="task-main"><strong>{task.title}</strong><small>{task.course} · Due {task.due}</small></div><span className={`priority ${task.priority.toLowerCase()}`}>{task.priority}</span></div>)}
-                <p className="muted small-note">Sample tasks only. Persistent task creation will be connected to the database in a later milestone.</p>
-              </div>
-            </section>
-          )}
+          {active === 'My tasks' && user && <TasksPage userId={user.id} />}
 
           {active === 'Calendar' && user && <CalendarPage userId={user.id} />}
-          {active === 'Courses' && <section className="page-section"><div className="eyebrow">YOUR ACADEMIC CONTEXT</div><h1>Courses</h1><p className="muted">LEON will organize information from your university courses here.</p><div className="empty-panel"><GraduationCap size={26}/><h2>No courses connected.</h2><p>Course connections will be added after the core account and data foundations.</p></div></section>}
+          {active === 'Courses' && user && <CoursesPage userId={user.id} />}
         </div>
       </main>
 
