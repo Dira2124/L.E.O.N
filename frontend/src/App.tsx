@@ -230,7 +230,7 @@ function App() {
                 <div className="date-chip"><CalendarDays size={15}/>{today}</div>
               </section>
 
-              <section className="command-stage leon-stage" aria-labelledby="leon-heading">
+              <section className={`command-stage leon-stage ${chat.length > 0 ? 'has-conversation' : ''}`} aria-labelledby="leon-heading">
                 <div className="command-copy">
                   <div className="assistant-label"><span className="status-pulse"/> LEON <span className="label-divider">/</span> YOUR ACADEMIC INTELLIGENCE</div>
                   <div className="leon-heading-row">
