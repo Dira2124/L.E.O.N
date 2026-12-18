@@ -232,7 +232,7 @@ function App() {
           </div>
         </header>
 
-        <div className="content">
+        <div className={`content ${active === 'Overview' ? 'desktop-home-content' : ''}`}>
           {active === 'Overview' && (
             <>
               <section className="welcome-row">
