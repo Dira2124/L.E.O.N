@@ -492,3 +492,25 @@ body{background:#070d18}
 .calendar-editor{width:min(100%,540px);max-height:90vh;overflow:auto;display:grid;gap:15px;padding:24px;border:1px solid rgba(201,169,106,.3);border-radius:12px;background:linear-gradient(145deg,#101d31,#080f1d);box-shadow:0 28px 90px #0009;color:#f2f0ea}
 .calendar-editor-heading{margin-bottom:4px}.calendar-editor-heading h2{font:500 26px 'Cormorant Garamond',Georgia,serif;margin:5px 0 0}.calendar-editor label{display:grid;gap:6px;color:#b9c2d0;font-size:11px;letter-spacing:.04em}.calendar-editor input:not([type=checkbox]),.calendar-editor textarea,.calendar-editor select{width:100%;box-sizing:border-box;padding:10px 11px;border:1px solid rgba(201,169,106,.24);border-radius:6px;background:#070e1a;color:#f2f0ea;font:13px Inter,Arial,sans-serif}.calendar-editor textarea{resize:vertical}.calendar-editor input:focus,.calendar-editor textarea:focus,.calendar-editor select:focus{outline:1px solid #c9a96a;border-color:#c9a96a}.calendar-editor .calendar-checkbox{display:flex;align-items:center;gap:9px}.calendar-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.calendar-editor-actions{justify-content:flex-end;padding-top:8px}.calendar-editor-actions>button:first-child{border:1px solid rgba(201,169,106,.2);border-radius:7px;background:transparent;color:#c2c9d4;padding:10px 15px;cursor:pointer}.calendar-primary:disabled{opacity:.55;cursor:wait}
 @media(max-width:760px){.calendar-heading{align-items:flex-start}.calendar-toolbar{align-items:flex-start}.calendar-period{flex-wrap:wrap}.calendar-period h2{width:100%;margin:5px 0}.calendar-day{min-height:78px;padding:6px}.calendar-day i{font-size:9px}.calendar-weekday{font-size:8px;padding:8px 2px}.calendar-agenda-day{grid-template-columns:48px 1fr;gap:8px}.calendar-form-grid{grid-template-columns:1fr}}
+
+
+/* Celestial desktop workspace shell */
+.app-shell{min-height:100vh;background:#05070d;color:#f2f0ea}
+.app-shell:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 78% 12%,rgba(42,75,125,.24),transparent 38%),radial-gradient(ellipse at 18% 88%,rgba(22,42,77,.22),transparent 42%),linear-gradient(135deg,#05070d,#091326 58%,#05070d)}
+.sidebar{position:fixed;z-index:30;left:50%;bottom:22px;top:auto;transform:translateX(-50%);width:auto;max-width:calc(100vw - 28px);height:auto;display:flex;align-items:center;gap:10px;padding:10px 15px;border:1px solid rgba(188,203,226,.12);border-radius:22px;background:rgba(12,23,48,.88);backdrop-filter:blur(22px);box-shadow:0 18px 60px rgba(0,0,0,.38)}
+.sidebar .brand,.sidebar .workspace-label,.sidebar .sidebar-note,.sidebar .settings-link,.sidebar .signout-link,.sidebar .profile,.sidebar .logout-error{display:none}
+.sidebar nav{display:flex;align-items:center;gap:8px}
+.sidebar .nav-item{width:70px;min-height:62px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:13px;background:transparent;color:#aebbd0;font-size:11px;letter-spacing:.01em}
+.sidebar .nav-item svg{width:20px;height:20px}
+.sidebar .nav-item:hover{background:rgba(255,255,255,.06);color:#f2f0ea}
+.sidebar .nav-item.active{background:rgba(201,169,106,.13);border-color:rgba(201,169,106,.25);color:#e3c27f}
+.sidebar .nav-item.active svg{filter:drop-shadow(0 0 8px rgba(201,169,106,.35))}
+.main-area{min-height:100vh;padding-bottom:125px;background:transparent}
+.topbar{background:rgba(5,7,13,.28);border-bottom:1px solid rgba(188,203,226,.08);backdrop-filter:blur(14px)}
+.topbar-left .breadcrumb,.topbar-left strong,.topbar-right{color:#c4ccda}
+.content{max-width:1440px}
+.page-section h1,.welcome-row h1{color:#f2f0ea}
+.muted,.page-section p{color:#aebbd0}
+.panel,.empty-panel,.command-stage,.next-step{background:rgba(12,23,48,.62);border-color:rgba(188,203,226,.12);backdrop-filter:blur(14px)}
+.calendar-page{color:#f2f0ea}
+@media(max-width:760px){.sidebar{bottom:10px;padding:7px 8px;max-width:calc(100vw - 16px);gap:2px;border-radius:17px}.sidebar nav{gap:1px}.sidebar .nav-item{width:calc((100vw - 48px)/7);min-width:38px;min-height:54px;font-size:9px;padding:5px 2px}.sidebar .nav-item svg{width:17px;height:17px}.main-area{padding-bottom:105px}.topbar{padding-inline:14px}.topbar-right .connection,.topbar-right .topbar-presence{display:none}}
