@@ -48,7 +48,7 @@ export function TasksPage({userId}:{userId:string}) {
     event.preventDefault();setSaving(true);setError('')
     const title=form.title.trim()
     if(!title){setError('Add a title before saving.');setSaving(false);return}
-    let result
+    let result: { error: { message: string } | null }
     if(mode==='tasks'){
       const values={user_id:userId,title,description:form.description.trim()||null,course_id:form.course_id||null,assignment_id:form.assignment_id||null,priority:form.priority,status:form.status}
       result=editing?await db.from('tasks').update(values).eq('id',editing).eq('user_id',userId):await db.from('tasks').insert(values)
