@@ -3,7 +3,7 @@ import {
   Activity, ArrowRight, Bell, CalendarDays, Check, ChevronRight,
   CircleHelp, Clock3, Command, GraduationCap, LayoutDashboard,
   ListTodo, LoaderCircle, LogOut, Menu, Moon, Plus, RotateCcw, Send,
-  Settings, Sparkles, Sun, X
+  Settings, Sparkles, Sun, X, StickyNote, Folder, Globe2
 } from 'lucide-react'
 import { AuthScreen } from './auth/AuthScreen'
 import { useAuth } from './auth/AuthContext'
@@ -11,7 +11,7 @@ import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 
-type NavItem = 'Overview' | 'My tasks' | 'Calendar' | 'Courses'
+type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Notes' | 'Files' | 'Browser' | 'Courses'
 type Theme = 'system' | 'light' | 'dark'
 type ChatMessage = LeonChatTurn & {
   id: string
@@ -156,6 +156,16 @@ function App() {
     { label: 'Overview', icon: LayoutDashboard },
     { label: 'My tasks', icon: ListTodo },
     { label: 'Calendar', icon: CalendarDays },
+    { label: 'Courses', icon: GraduationCap },
+  ]
+
+  const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
+    { label: 'Overview', icon: LayoutDashboard },
+    { label: 'Calendar', icon: CalendarDays },
+    { label: 'My tasks', icon: ListTodo },
+    { label: 'Notes', icon: StickyNote },
+    { label: 'Files', icon: Folder },
+    { label: 'Browser', icon: Globe2 },
     { label: 'Courses', icon: GraduationCap },
   ]
 
@@ -308,6 +318,9 @@ function App() {
           )}
 
           {active === 'Calendar' && user && <CalendarPage userId={user.id} />}
+          {active === 'Notes' && <section className="page-section"><div className="eyebrow">YOUR KNOWLEDGE SPACE</div><h1>Notes</h1><p className="muted">A quiet place for ideas, lecture notes, and things worth remembering.</p><div className="empty-panel"><StickyNote size={26}/><h2>Your notes space is ready to take shape.</h2><p>Note creation and organization will be connected in a later milestone.</p></div></section>}
+          {active === 'Files' && <section className="page-section"><div className="eyebrow">YOUR PERSONAL LIBRARY</div><h1>Files</h1><p className="muted">Keep course materials and important documents within reach.</p><div className="empty-panel"><Folder size={26}/><h2>Your library is waiting.</h2><p>File upload and organization will be added in a later milestone.</p></div></section>}
+          {active === 'Browser' && <section className="page-section"><div className="eyebrow">YOUR RESEARCH SPACE</div><h1>Browser</h1><p className="muted">A focused space for research and the resources you use.</p><div className="empty-panel"><Globe2 size={26}/><h2>Research tools are coming next.</h2><p>LEON will provide a dedicated place for your academic research workflow.</p></div></section>}
           {active === 'Courses' && <section className="page-section"><div className="eyebrow">YOUR ACADEMIC CONTEXT</div><h1>Courses</h1><p className="muted">LEON will organize information from your university courses here.</p><div className="empty-panel"><GraduationCap size={26}/><h2>No courses connected.</h2><p>Course connections will be added after the core account and data foundations.</p></div></section>}
         </div>
       </main>
