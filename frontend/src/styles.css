@@ -556,3 +556,12 @@ body{background:#070d18}
   .desktop-location{font-size:8px;letter-spacing:.12em}
 }
 @media(prefers-reduced-motion:reduce){.desktop-menu-button{transition:none}}
+
+/* Keep legacy sidebar footer controls out of the desktop dock.
+   Desktop account/settings actions live in the compact top-left menu. */
+.app-shell .sidebar .sidebar-bottom{display:none!important}
+.app-shell .sidebar .settings-link,
+.app-shell .sidebar .signout-link,
+.app-shell .sidebar .logout-error{display:none!important}
+.app-shell .desktop-menu-wrap{position:relative}
+.app-shell .desktop-menu-panel{position:absolute;top:calc(100% + 12px);left:0;right:auto;z-index:200;width:220px;max-width:calc(100vw - 32px);max-height:min(70vh,360px);overflow:auto;box-sizing:border-box}
