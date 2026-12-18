@@ -127,7 +127,7 @@ Invoke-WebRequest -Uri http://127.0.0.1:8000/api/ai/chat -Method Post -ContentTy
 
 ## Current status
 
-This is a foundation scaffold, not a finished product. The dashboard uses illustrative sample data. Supabase client configuration and Auth API access are available in the frontend when local environment variables are set. Authenticated Gemini chat is available from the dashboard when the backend URL and credentials are configured. Application persistence for dashboard data, integrations, and proactive background jobs are not yet connected. See [docs/DATABASE.md](docs/DATABASE.md) for the schema overview and deployment command.
+This is a foundation scaffold, not a finished product. The dashboard uses illustrative sample data. Supabase client configuration and Auth API access are available in the frontend when local environment variables are set. Authenticated Gemini chat is available from the dashboard when the backend URL and credentials are configured. Task, assignment, course, and native calendar screens now use the Supabase data model. The initial schema migration must be applied to the Supabase project before those screens can load or save data. The overview still contains illustrative preview tasks, and LEON chat does not yet retrieve academic records. External calendar providers and proactive background jobs are future milestones. See [docs/DATABASE.md](docs/DATABASE.md) for the schema overview and deployment command.
 
 ## Development principles
 
