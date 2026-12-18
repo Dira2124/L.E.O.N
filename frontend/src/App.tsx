@@ -43,6 +43,8 @@ function App() {
   const finishIntro = useCallback(() => { sessionStorage.setItem('leon-intro-seen', '1'); setIntroVisible(false) }, [])
   const [chatError, setChatError] = useState<LeonApiError | null>(null)
   const [mobileNav, setMobileNav] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [clockNow, setClockNow] = useState(() => new Date())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -55,6 +57,11 @@ function App() {
     const savedAccent = localStorage.getItem('leon-accent')
     return savedAccent && /^#[\da-f]{6}$/i.test(savedAccent) ? savedAccent : accents[0].value
   })
+
+  useEffect(() => {
+    const clock = window.setInterval(() => setClockNow(new Date()), 30_000)
+    return () => window.clearInterval(clock)
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -154,19 +161,21 @@ function App() {
 
   const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
     { label: 'Overview', icon: LayoutDashboard },
-    { label: 'My tasks', icon: ListTodo },
-    { label: 'Calendar', icon: CalendarDays },
-    { label: 'Courses', icon: GraduationCap },
-  ]
-
-  const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
-    { label: 'Overview', icon: LayoutDashboard },
     { label: 'Calendar', icon: CalendarDays },
     { label: 'My tasks', icon: ListTodo },
     { label: 'Notes', icon: StickyNote },
     { label: 'Files', icon: Folder },
     { label: 'Browser', icon: Globe2 },
     { label: 'Courses', icon: GraduationCap },
+  ]
+
+  const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
+    { label: 'Overview', icon: Sparkles },
+    { label: 'Calendar', icon: CalendarDays },
+    { label: 'My tasks', icon: ListTodo },
+    { label: 'Notes', icon: StickyNote },
+    { label: 'Files', icon: Folder },
+    { label: 'Browser', icon: Globe2 },
   ]
 
   if (loading) {
@@ -188,9 +197,10 @@ function App() {
         <nav aria-label="Main navigation">
           {nav.map(({ label, icon: Icon }) => (
             <button key={label} className={`nav-item ${active === label ? 'active' : ''}`} onClick={() => { setActive(label); setMobileNav(false) }} aria-current={active === label ? 'page' : undefined}>
-              <Icon size={17}/><span>{label}</span>
+              <Icon size={19}/><span>{label === 'Overview' ? 'LEON' : label === 'My tasks' ? 'Tasks' : label}</span>
             </button>
           ))}
+          <button className="nav-item dock-settings" onClick={() => setSettingsOpen(true)} aria-label="Open settings"><Settings size={19}/><span>Settings</span></button>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-note"><Sparkles size={15}/><p>Think clearly.<br/><strong>Move with intention.</strong></p></div>
@@ -204,17 +214,21 @@ function App() {
       {mobileNav && <button className="mobile-scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation"/>}
 
       <main className="main-area">
-        <header className="topbar">
-          <div className="topbar-left">
-            <button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={19}/></button>
-            <span className="breadcrumb">LEON /</span><strong>{active}</strong>
+        <header className="topbar desktop-topbar">
+          <div className="topbar-left desktop-menu-wrap">
+            <button className="desktop-menu-button" onClick={() => setMenuOpen(open => !open)} aria-label="Toggle desktop menu" aria-expanded={menuOpen}><Menu size={19}/></button>
+            <div className="desktop-location"><span>04</span><strong>{active === 'Overview' ? 'DESKTOP HOME' : active.toUpperCase()}</strong></div>
+            {menuOpen && <div className="desktop-menu-panel" role="menu">
+              <div className="desktop-menu-heading">LEON WORKSPACE</div>
+              <button role="menuitem" onClick={() => { setActive('Courses'); setMenuOpen(false) }}><GraduationCap size={16}/> Courses</button>
+              <button role="menuitem" onClick={() => { setSettingsOpen(true); setMenuOpen(false) }}><Settings size={16}/> Settings</button>
+              <button role="menuitem" onClick={() => { setMenuOpen(false); void handleSignOut() }}><LogOut size={16}/> Sign out</button>
+              {logoutError && <p className="logout-error" role="alert">{logoutError}</p>}
+            </div>}
           </div>
-          <div className="topbar-right">
-            {active !== 'Overview' && <div className="topbar-presence" aria-label="LEON is present"><span className="mini-presence-core"/><span>LEON PRESENT</span></div>}
-            <span className="connection"><span/> SYSTEM READY</span>
-            <button className="icon-button" aria-label="Notifications"><Bell size={17}/></button>
-            <button className="icon-button appearance-button" onClick={() => setSettingsOpen(true)} aria-label="Open appearance settings"><Settings size={17}/></button>
-            <div className="avatar small-avatar">S</div>
+          <div className="desktop-clock" aria-label="Current local date and time">
+            <span>{new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }).format(clockNow).toUpperCase()}</span>
+            <strong>{new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit' }).format(clockNow)}</strong>
           </div>
         </header>
 
