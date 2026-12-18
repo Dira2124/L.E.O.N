@@ -15,9 +15,13 @@
 - Row-level security policies
 
 ## Milestone 3 — Academic organization
-- Courses, assignments, tasks and deadlines
-- Manual task creation and editing
-- Calendar data model
+- [x] Courses: create, edit, list and delete (with relationship safeguards)
+- [x] Assignments: create, edit, list and delete, with timed or all-day deadlines
+- [x] Tasks: create, edit, complete/reopen, list and delete
+- [x] Native calendar: create/edit/delete personal events and display assignment deadlines
+- [ ] Apply and verify the initial Supabase schema migration
+- [ ] Replace the Overview preview task data with live Supabase data
+- [ ] Connect academic records to LEON's authenticated context retrieval
 
 ## Milestone 4 — LEON Intelligence
 - Provider abstraction
@@ -37,3 +41,18 @@
 - Waterloo LEARN connector research and implementation
 - Crowdmark connector research and implementation
 - LEON Connect browser extension
+
+
+## Current academic-data milestone notes
+
+The academic pages use the existing owner-scoped Supabase tables and rely on
+Row Level Security for account isolation. The calendar reads the
+`calendar_items` view so assignment deadlines appear alongside personal
+calendar events; deadline projections are read-only in the calendar and are
+edited from the Assignments tab.
+
+**Deployment prerequisite:** the initial migration is still unapplied. Review
+`docs/DATABASE.md` and apply the migration to the intended Supabase project
+before expecting the new screens to work. Do not put service-role credentials
+in the frontend. This milestone does not include Google, Apple, or Outlook
+calendar-provider authorization or synchronization.
