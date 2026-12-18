@@ -514,3 +514,6 @@ body{background:#070d18}
 .panel,.empty-panel,.command-stage,.next-step{background:rgba(12,23,48,.62);border-color:rgba(188,203,226,.12);backdrop-filter:blur(14px)}
 .calendar-page{color:#f2f0ea}
 @media(max-width:760px){.sidebar{bottom:10px;padding:7px 8px;max-width:calc(100vw - 16px);gap:2px;border-radius:17px}.sidebar nav{gap:1px}.sidebar .nav-item{width:calc((100vw - 48px)/7);min-width:38px;min-height:54px;font-size:9px;padding:5px 2px}.sidebar .nav-item svg{width:17px;height:17px}.main-area{padding-bottom:105px}.topbar{padding-inline:14px}.topbar-right .connection,.topbar-right .topbar-presence{display:none}}
+
+/* Desktop dock layout correction */
+.main-area{margin-left:0!important}
