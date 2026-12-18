@@ -160,16 +160,6 @@ function App() {
   }
 
   const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
-    { label: 'Overview', icon: LayoutDashboard },
-    { label: 'Calendar', icon: CalendarDays },
-    { label: 'My tasks', icon: ListTodo },
-    { label: 'Notes', icon: StickyNote },
-    { label: 'Files', icon: Folder },
-    { label: 'Browser', icon: Globe2 },
-    { label: 'Courses', icon: GraduationCap },
-  ]
-
-  const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
     { label: 'Overview', icon: Sparkles },
     { label: 'Calendar', icon: CalendarDays },
     { label: 'My tasks', icon: ListTodo },
