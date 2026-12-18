@@ -261,15 +261,14 @@ function App() {
                   <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>YOUR ACADEMIC DATA IS NOT CONNECTED YET</span></div>
                 </div>
                 <div
-                  className={`assistant-visual ${thinking ? 'is-thinking' : responding ? 'is-responding' : 'is-idle'}`}
+                  className={`leon-presence ${thinking ? 'is-thinking' : responding ? 'is-responding' : 'is-idle'}`}
                   data-state={thinking ? 'thinking' : responding ? 'responding' : 'idle'}
-                  aria-hidden="true"
+                  aria-label={thinking ? 'LEON is thinking' : responding ? 'LEON has responded' : 'LEON is ready'}
+                  role="img"
                 >
-                  <div className="celestial-haze"/>
-                  <img className="celestial-portrait" src="/leon/opening-screen.svg" alt="" />
-                  <div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/>
-                  <div className="particle-field"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
-                  <div className="visual-caption"><span>LEON</span><small>{thinking ? 'PROCESSING' : responding ? 'RESPONDING' : 'PRESENT'}</small></div>
+                  <span className="leon-galaxy-core"/>
+                  <span className="leon-galaxy-ring"/>
+                  <span className="leon-galaxy-spark"/>
                 </div>
               </section>
 
