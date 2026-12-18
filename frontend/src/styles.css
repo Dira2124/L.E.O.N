@@ -517,3 +517,42 @@ body{background:#070d18}
 
 /* Desktop dock layout correction */
 .main-area{margin-left:0!important}
+
+
+/* Desktop home — focused workspace rather than a conventional dashboard */
+.desktop-topbar{height:76px;min-height:76px;padding:0 34px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(5,7,13,.72),rgba(5,7,13,0));border:0;backdrop-filter:none}
+.desktop-menu-wrap{position:relative;display:flex;align-items:center;gap:17px}
+.desktop-menu-button{width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(201,169,106,.24);border-radius:12px;background:rgba(12,23,48,.5);color:#e9e4d9;cursor:pointer;transition:background .2s,border-color .2s}
+.desktop-menu-button:hover{background:rgba(201,169,106,.12);border-color:rgba(201,169,106,.5)}
+.desktop-location{display:flex;align-items:center;gap:10px;color:#b9c2d0;font:9px Inter,Arial,sans-serif;letter-spacing:.2em}
+.desktop-location span{color:#c9a96a;font-family:'DM Mono',monospace}
+.desktop-location strong{font-weight:500}
+.desktop-clock{display:grid;justify-items:end;gap:4px;color:#b9c2d0;font:9px 'DM Mono',monospace;letter-spacing:.12em}
+.desktop-clock strong{color:#f2f0ea;font:500 22px 'Cormorant Garamond',Georgia,serif;letter-spacing:.04em}
+.desktop-menu-panel{position:absolute;top:52px;left:0;z-index:80;width:220px;padding:10px;border:1px solid rgba(201,169,106,.22);border-radius:13px;background:rgba(8,15,28,.96);backdrop-filter:blur(22px);box-shadow:0 18px 55px #0009}
+.desktop-menu-heading{padding:8px 10px 10px;color:#c9a96a;font:9px 'DM Mono',monospace;letter-spacing:.16em}
+.desktop-menu-panel button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:#e8e5dc;text-align:left;font:12px Inter,Arial,sans-serif;cursor:pointer}
+.desktop-menu-panel button:hover{background:rgba(201,169,106,.12)}
+.desktop-menu-panel button svg{color:#c9a96a}
+.desktop-home-content{min-height:calc(100vh - 76px);max-width:none!important;padding:2vh clamp(20px,5vw,76px) 140px!important;display:flex;flex-direction:column;justify-content:center}
+.desktop-home-content>.welcome-row,.desktop-home-content>.signal-strip,.desktop-home-content>.workload-section,.desktop-home-content>.bottom-note{display:none!important}
+.desktop-home-content>.leon-stage{width:min(100%,1320px);min-height:min(68vh,690px);margin:0 auto;align-items:center;border:1px solid rgba(201,169,106,.15);border-radius:24px;background:radial-gradient(ellipse at 78% 50%,rgba(31,57,91,.34),transparent 50%),linear-gradient(120deg,rgba(7,13,25,.66),rgba(8,18,35,.34));box-shadow:0 30px 100px rgba(0,0,0,.24);backdrop-filter:blur(8px)}
+.desktop-home-content .command-copy{width:58%;padding:clamp(26px,4vw,58px)}
+.desktop-home-content .command-copy h2{font-size:clamp(38px,5vw,66px)}
+.desktop-home-content .leon-transcript{max-height:220px;min-height:90px}
+.desktop-home-content .assistant-visual{width:46%;right:1%;height:100%;max-height:620px}
+.desktop-home-content .leon-footer{opacity:.58}
+.sidebar .dock-settings{width:70px;min-height:62px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:13px;background:transparent;color:#aebbd0;font-size:11px}
+.sidebar .dock-settings:hover{background:rgba(255,255,255,.06);color:#f2f0ea}
+.sidebar .dock-settings svg{width:20px;height:20px}
+.sidebar .dock-settings:focus-visible,.sidebar .nav-item:focus-visible,.desktop-menu-button:focus-visible{outline:2px solid #c9a96a;outline-offset:3px}
+@media(max-width:760px){
+  .desktop-topbar{height:66px;min-height:66px;padding:0 16px}
+  .desktop-home-content{min-height:calc(100vh - 66px);padding:2vh 14px 110px!important}
+  .desktop-home-content>.leon-stage{min-height:620px;align-items:flex-start}
+  .desktop-home-content .command-copy{width:100%;padding:25px 20px;z-index:3}
+  .desktop-home-content .assistant-visual{width:76%;height:55%;right:-5%;bottom:0;top:auto;opacity:.26}
+  .desktop-clock strong{font-size:19px}
+  .desktop-location{font-size:8px;letter-spacing:.12em}
+}
+@media(prefers-reduced-motion:reduce){.desktop-menu-button{transition:none}}
