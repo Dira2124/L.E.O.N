@@ -74,6 +74,7 @@ function App() {
   const [voiceName, setVoiceName] = useState('')
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([])
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  const dictationBaseRef = useRef('')
   const [introVisible, setIntroVisible] = useState(() => !sessionStorage.getItem('leon-intro-seen-v3'))
   const finishIntro = useCallback(() => { sessionStorage.setItem('leon-intro-seen-v3', '1'); setIntroVisible(false) }, [])
   const [chatError, setChatError] = useState<LeonApiError | null>(null)
@@ -258,13 +259,12 @@ function App() {
     recognition.lang = navigator.language || 'en-CA'
     recognition.continuous = true
     recognition.interimResults = true
+    dictationBaseRef.current = message.trim()
     recognition.onresult = event => {
       let transcript = ''
       for (let i = 0; i < event.results.length; i += 1) transcript += event.results[i][0].transcript
-      setMessage(current => {
-        const existing = current.trim()
-        return existing ? existing + ' ' + transcript : transcript
-      })
+      const base = dictationBaseRef.current
+      setMessage(base ? base + ' ' + transcript.trim() : transcript.trim())
     }
     recognition.onerror = () => {
       setListening(false)
