@@ -70,6 +70,7 @@ local `.env`, then open it and set:
 
 ```env
 SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 GOOGLE_API_KEY=your-google-ai-studio-api-key
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
