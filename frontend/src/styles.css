@@ -738,3 +738,13 @@ body{background:#070d18}
 .calendar-upcoming-item.priority-high .calendar-priority-tag{color:#d47b67}
 .calendar-upcoming-item>button{border:0;background:transparent;color:var(--accent);font-size:10px}
 @media(max-width:760px){.calendar-upcoming-item{grid-template-columns:40px minmax(0,1fr) auto}.calendar-priority-tag{display:none}.desktop-home-content>.leon-stage{padding:16px!important}}
+
+
+/* Cinematic intro: keep the film above the workspace and provide a clear playback fallback. */
+.leon-cinematic-video-shell{z-index:3000;display:block;background:#03050b}
+.leon-cinematic-video{z-index:1;display:block;object-fit:contain}
+.leon-cinematic-video-shell .leon-intro-identity{position:absolute;z-index:3;left:50%;bottom:clamp(64px,9vh,104px);transform:translateX(-50%);width:min(90vw,680px);display:grid;gap:8px;justify-items:center;text-align:center;pointer-events:none;text-shadow:0 2px 20px rgba(0,0,0,.9)}
+.leon-cinematic-video-shell .leon-intro-identity span{color:#f4e8ce;font:500 clamp(22px,3vw,36px) 'Cormorant Garamond',Georgia,serif;letter-spacing:.34em}
+.leon-cinematic-video-shell .leon-intro-identity small{color:rgba(244,232,206,.86);font:500 clamp(7px,1vw,10px) 'DM Mono',monospace;letter-spacing:.16em;line-height:1.7}
+.leon-cinematic-video-shell .leon-intro-play{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;border:1px solid rgba(220,210,190,.55);border-radius:999px;background:rgba(4,8,16,.72);color:#f4e8ce;font:500 10px Inter,Arial,sans-serif;letter-spacing:.18em;backdrop-filter:blur(10px)}
+@media(max-width:600px){.leon-cinematic-video-shell .leon-intro-identity{bottom:76px}.leon-cinematic-video-shell .leon-intro-identity small{max-width:90vw;letter-spacing:.1em}}
