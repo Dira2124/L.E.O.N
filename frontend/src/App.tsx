@@ -1,6 +1,6 @@
 import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Activity, ArrowRight, CalendarDays, Check, Clock3, Command,
+  ArrowRight, CalendarDays, Check, Clock3, Command,
   ListTodo, LoaderCircle, LogOut, Menu, Moon, Plus, RotateCcw, Send,
   Settings, Sparkles, Sun, X, GraduationCap, CircleHelp
 } from 'lucide-react'
@@ -10,7 +10,6 @@ import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
-import { DashboardFocus } from './components/DashboardFocus'
 import './academic.css'
 
 type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses'
@@ -80,9 +79,6 @@ function App() {
     const timeout = window.setTimeout(() => setResponding(false), 1800)
     return () => window.clearTimeout(timeout)
   }, [responding])
-
-  const completed = tasks.filter(task => task.done).length
-  const openTasks = tasks.filter(task => !task.done)
 
   function toggleTask(id: number) {
     setTasks(current => current.map(task => task.id === id ? { ...task, done: !task.done } : task))
