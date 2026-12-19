@@ -10,6 +10,8 @@ import { useAuth } from './auth/AuthContext'
 import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
+import { AcademicWorkspace } from './components/AcademicWorkspace'
+import './academic.css'
 
 type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Notes' | 'Files' | 'Browser' | 'Courses'
 type Theme = 'system' | 'light' | 'dark'
@@ -310,21 +312,13 @@ function App() {
             </>
           )}
 
-          {active === 'My tasks' && (
-            <section className="page-section">
-              <div className="eyebrow">STAY ON TOP OF YOUR WORK</div><h1>My tasks</h1><p className="muted">A simple starting point for your academic workload.</p>
-              <div className="panel task-page-panel">
-                {tasks.map(task => <div className={`task-row ${task.done ? 'task-done' : ''}`} key={task.id}><button className={`task-check ${task.done ? 'checked' : ''}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}>{task.done && <Check size={12}/>}</button><div className="task-main"><strong>{task.title}</strong><small>{task.course} · Due {task.due}</small></div><span className={`priority ${task.priority.toLowerCase()}`}>{task.priority}</span></div>)}
-                <p className="muted small-note">Sample tasks only. Persistent task creation will be connected to the database in a later milestone.</p>
-              </div>
-            </section>
-          )}
+          {active === 'My tasks' && <AcademicWorkspace key={active} initialTab={active} />}
 
           {active === 'Calendar' && user && <CalendarPage userId={user.id} />}
           {active === 'Notes' && <section className="page-section"><div className="eyebrow">YOUR KNOWLEDGE SPACE</div><h1>Notes</h1><p className="muted">A quiet place for ideas, lecture notes, and things worth remembering.</p><div className="empty-panel"><StickyNote size={26}/><h2>Your notes space is ready to take shape.</h2><p>Note creation and organization will be connected in a later milestone.</p></div></section>}
           {active === 'Files' && <section className="page-section"><div className="eyebrow">YOUR PERSONAL LIBRARY</div><h1>Files</h1><p className="muted">Keep course materials and important documents within reach.</p><div className="empty-panel"><Folder size={26}/><h2>Your library is waiting.</h2><p>File upload and organization will be added in a later milestone.</p></div></section>}
           {active === 'Browser' && <section className="page-section"><div className="eyebrow">YOUR RESEARCH SPACE</div><h1>Browser</h1><p className="muted">A focused space for research and the resources you use.</p><div className="empty-panel"><Globe2 size={26}/><h2>Research tools are coming next.</h2><p>LEON will provide a dedicated place for your academic research workflow.</p></div></section>}
-          {active === 'Courses' && <section className="page-section"><div className="eyebrow">YOUR ACADEMIC CONTEXT</div><h1>Courses</h1><p className="muted">LEON will organize information from your university courses here.</p><div className="empty-panel"><GraduationCap size={26}/><h2>No courses connected.</h2><p>Course connections will be added after the core account and data foundations.</p></div></section>}
+          {active === 'Courses' && <AcademicWorkspace key={active} initialTab={active} />}
         </div>
       </main>
 
