@@ -6,9 +6,9 @@ import { CourseOutlineImporter } from './CourseOutlineImporter'
 type Course = { id: string; course_code: string | null; title: string; section: string | null; instructor: string | null }
 type Task = { id: string; title: string; description: string | null; status: string; priority: string; course_id: string | null; due_on: string | null; created_at: string }
 type Assignment = { id: string; title: string; description: string | null; status: string; due_at: string | null; due_on: string | null; course_id: string | null }
-type Event = { id: string; title: string; description: string | null; event_type: string; starts_at: string | null; ends_at: string | null; start_date: string | null; course_id: string | null }
+type Event = { id: string; title: string; description: string | null; event_type: string; starts_at: string | null; ends_at: string | null; start_date: string | null; course_id: string | null; recurrence_rule: string | null; timezone_id: string | null }
 type Tab = 'tasks' | 'assignments' | 'calendar' | 'courses'
-const blank = { title: '', description: '', course_id: '', priority: 'normal', due: '', starts: '', ends: '', course_code: '', section: '', instructor: '' }
+const blank = { title: '', description: '', course_id: '', priority: 'normal', due: '', starts: '', ends: '', course_code: '', section: '', instructor: '', repeat_weekly: false, weekday: 'MO', repeat_until: '' }
 
 export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Calendar' | 'Courses' }) {
   const [tab, setTab] = useState<Tab>(initialTab === 'My tasks' ? 'tasks' : initialTab.toLowerCase() as Tab)
@@ -33,7 +33,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
         db.from('courses').select('id,course_code,title,section,instructor').order('title'),
         db.from('tasks').select('id,title,description,status,priority,course_id,due_on,created_at').order('created_at', { ascending: false }),
         db.from('assignments').select('id,title,description,status,due_at,due_on,course_id').order('due_at', { ascending: true, nullsFirst: false }),
-        db.from('calendar_events').select('id,title,description,event_type,starts_at,ends_at,start_date,course_id').order('starts_at', { ascending: true, nullsFirst: false }),
+        db.from('calendar_events').select('id,title,description,event_type,starts_at,ends_at,start_date,course_id,recurrence_rule,timezone_id').order('starts_at', { ascending: true, nullsFirst: false }),
       ])
       for (const result of [c,t,a,e]) if (result.error) throw result.error
       setCourses(c.data ?? []); setTasks(t.data ?? []); setAssignments(a.data ?? []); setEvents(e.data ?? [])
@@ -45,7 +45,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
   function startCreate() { setEditing(null); setForm(blank); setShowForm(true); setShowImporter(false); setError(''); setNotice('') }
   function startEdit(item: any) {
     setEditing(item.id); setShowForm(true); setError(''); setNotice('')
-    setForm({ ...blank, title: item.title ?? '', description: item.description ?? '', course_id: item.course_id ?? '', priority: item.priority ?? 'normal', due: item.due_at ? item.due_at.slice(0,16) : item.due_on ?? '', starts: item.starts_at ? item.starts_at.slice(0,16) : '', ends: item.ends_at ? item.ends_at.slice(0,16) : '', course_code: item.course_code ?? '', section: item.section ?? '', instructor: item.instructor ?? '' })
+    setForm({ ...blank, title: item.title ?? '', description: item.description ?? '', course_id: item.course_id ?? '', priority: item.priority ?? 'normal', due: item.due_at ? item.due_at.slice(0,16) : item.due_on ?? '', starts: item.starts_at ? item.starts_at.slice(0,16) : '', ends: item.ends_at ? item.ends_at.slice(0,16) : '', course_code: item.course_code ?? '', section: item.section ?? '', instructor: item.instructor ?? '', repeat_weekly: Boolean(item.recurrence_rule?.includes('FREQ=WEEKLY')), weekday: item.recurrence_rule?.match(/BYDAY=([A-Z]{2})/)?.[1] ?? 'MO', repeat_until: '' })
   }
   async function save(event: FormEvent) {
     event.preventDefault(); if (!form.title.trim()) return
@@ -61,7 +61,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
       if (tab === 'assignments') payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, due_at: form.due ? new Date(form.due).toISOString() : null, due_timezone_id: Intl.DateTimeFormat().resolvedOptions().timeZone, status: 'not_started' }
       if (tab === 'calendar') {
         if (!form.starts || !form.ends || new Date(form.ends) <= new Date(form.starts)) throw new Error('Choose a valid start and end time.')
-        payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, event_type: 'fixed_commitment', starts_at: new Date(form.starts).toISOString(), ends_at: new Date(form.ends).toISOString(), timezone_id: Intl.DateTimeFormat().resolvedOptions().timeZone }
+        payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, event_type: 'fixed_commitment', starts_at: new Date(form.starts).toISOString(), ends_at: new Date(form.ends).toISOString(), timezone_id: Intl.DateTimeFormat().resolvedOptions().timeZone, recurrence_rule: form.repeat_weekly ? 'FREQ=WEEKLY;BYDAY=' + form.weekday + (form.repeat_until ? ';UNTIL=' + form.repeat_until.replaceAll('-', '') + 'T235959Z' : '') : null }
       }
       const result = editing ? await db.from(table).update(payload).eq('id', editing) : await db.from(table).insert(payload)
       if (result.error) throw result.error
@@ -101,7 +101,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
   const title = tabItems.find(item => item.id === tab)?.label ?? 'Workspace'
   const rows: any[] = tab === 'tasks' ? tasks : tab === 'assignments' ? assignments : tab === 'calendar' ? events : courses
   const table = tab === 'tasks' ? 'tasks' : tab === 'assignments' ? 'assignments' : tab === 'calendar' ? 'calendar_events' : 'courses'
-  const dateLabel = (item: any) => item.due_at ? new Date(item.due_at).toLocaleString() : item.due_on ? new Date(item.due_on + 'T12:00:00').toLocaleDateString() : item.starts_at ? new Date(item.starts_at).toLocaleString() : item.start_date ?? ''
+  const dateLabel = (item: any) => item.due_at ? new Date(item.due_at).toLocaleString() : item.due_on ? new Date(item.due_on + 'T12:00:00').toLocaleDateString() : item.starts_at ? new Date(item.starts_at).toLocaleString() + (item.recurrence_rule ? ' · Weekly' : '') : item.start_date ?? ''
   return <section className="page-section academic-workspace">
     <div className="eyebrow">YOUR ACADEMIC CONTEXT</div><h1>{title}</h1><p className="muted">Your work, saved to your private LEON workspace.</p>
     <div className="academic-tabs">{tabItems.map(item => <button key={item.id} className={tab === item.id ? 'selected' : ''} onClick={() => { setTab(item.id); setShowForm(false); setShowImporter(false); setError(''); setNotice('') }}><item.icon size={15}/>{item.label}</button>)}</div>
@@ -116,7 +116,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
         <label>Course<select value={form.course_id} onChange={e => setForm({ ...form, course_id: e.target.value })}><option value="">No course</option>{courses.map(c => <option key={c.id} value={c.id}>{c.course_code ? c.course_code + ' — ' : ''}{c.title}</option>)}</select></label>
         {tab === 'tasks' && <><label>Due date<input type="date" value={form.due} onChange={e => setForm({ ...form, due: e.target.value })}/></label><label>Priority<select value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label></>}
         {tab === 'assignments' && <label>Due date and time<input type="datetime-local" value={form.due} onChange={e => setForm({ ...form, due: e.target.value })}/></label>}
-        {tab === 'calendar' && <><label>Starts<input required type="datetime-local" value={form.starts} onChange={e => setForm({ ...form, starts: e.target.value })}/></label><label>Ends<input required type="datetime-local" value={form.ends} onChange={e => setForm({ ...form, ends: e.target.value })}/></label></>}
+        {tab === 'calendar' && <><label>Starts<input required type="datetime-local" value={form.starts} onChange={e => setForm({ ...form, starts: e.target.value })}/></label><label>Ends<input required type="datetime-local" value={form.ends} onChange={e => setForm({ ...form, ends: e.target.value })}/></label><label className="academic-inline-check"><input type="checkbox" checked={form.repeat_weekly} onChange={e => setForm({ ...form, repeat_weekly: e.target.checked })}/> Repeat weekly</label>{form.repeat_weekly && <><label>Day of week<select value={form.weekday} onChange={e => setForm({ ...form, weekday: e.target.value })}><option value="MO">Monday</option><option value="TU">Tuesday</option><option value="WE">Wednesday</option><option value="TH">Thursday</option><option value="FR">Friday</option><option value="SA">Saturday</option><option value="SU">Sunday</option></select></label><label>Repeat until (optional)<input type="date" value={form.repeat_until} onChange={e => setForm({ ...form, repeat_until: e.target.value })}/></label>}</>}
       </>}
       <button className="academic-save" disabled={saving}>{saving ? <LoaderCircle className="thinking-spinner" size={15}/> : <Check size={15}/>} {saving ? 'Saving…' : 'Save'}</button>
     </form>}
