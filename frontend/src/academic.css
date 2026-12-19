@@ -21,3 +21,23 @@
 @media(max-width:640px){.outline-review-list{grid-template-columns:1fr}.academic-toolbar-actions{justify-content:flex-end}}
 
 .academic-inline-check{display:flex!important;grid-column:1/-1;align-items:center;gap:9px;color:var(--muted)}.academic-inline-check input{width:auto!important}
+
+
+/* Calendar integrations and read-only imported sources */
+.calendar-sources{display:grid;gap:14px;margin:22px 0;padding:18px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;background:var(--panel,rgba(255,255,255,.025))}
+.calendar-sources-heading,.calendar-file-import{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.calendar-sources-heading h2{margin:5px 0;font-size:18px}.calendar-sources-heading p,.calendar-file-import p{margin:5px 0 0;font-size:13px}
+.calendar-sources .settings-group{margin:0;padding:0;border:0;background:transparent}
+.calendar-file-import{padding-top:13px;border-top:1px solid var(--line,rgba(255,255,255,.1))}
+.calendar-file-label{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.calendar-file-label input{display:none}
+.calendar-import-preview,.calendar-source-management{display:grid;gap:10px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:10px}
+.calendar-import-preview>div:first-child{display:grid;gap:4px}.calendar-import-preview>div:first-child span,.calendar-preview-list small,.calendar-source-management small{font-size:12px;color:var(--muted)}
+.calendar-preview-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calendar-preview-list article{display:grid;gap:4px;padding:10px;border-radius:8px;background:var(--panel,rgba(255,255,255,.04));min-width:0}
+.calendar-preview-list strong{overflow-wrap:anywhere;font-size:13px}.calendar-preview-actions{display:flex;justify-content:flex-end;gap:8px}
+.calendar-preview-actions button,.calendar-source-management button{border:1px solid var(--line,rgba(255,255,255,.14));border-radius:8px;padding:8px 11px;background:transparent;color:inherit;cursor:pointer}
+.calendar-source-management>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.calendar-readonly-tag{font-size:11px;color:var(--muted);white-space:nowrap}
+.calendar-upcoming-item .calendar-event-actions{margin-left:auto}
+@media(max-width:640px){.calendar-sources-heading,.calendar-file-import{align-items:flex-start;flex-direction:column}.calendar-preview-list{grid-template-columns:1fr}.calendar-source-management>div{align-items:flex-start;flex-direction:column}.calendar-upcoming-item .calendar-event-actions{margin-left:0}}
