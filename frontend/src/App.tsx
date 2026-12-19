@@ -10,6 +10,7 @@ import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
+import { DashboardFocus } from './components/DashboardFocus'
 import { getSupabaseClient } from './lib/supabase'
 import './academic.css'
 
@@ -311,12 +312,7 @@ function App() {
                   </form>
                   <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>PRIVATE ACADEMIC READ ACCESS ENABLED</span></div>
                 </div>
-                <div className="galaxy-visual" role="img" aria-label="A continuously moving blue spiral galaxy">
-                  <div className="galaxy-halo"/>
-                  <div className="galaxy-disc"><span className="galaxy-arm galaxy-arm-one"/><span className="galaxy-arm galaxy-arm-two"/><span className="galaxy-arm galaxy-arm-three"/><span className="galaxy-core"/></div>
-                  <div className="galaxy-stars galaxy-stars-one"/><div className="galaxy-stars galaxy-stars-two"/>
-                  <span className="galaxy-caption">LEON <small>YOUR ACADEMIC INTELLIGENCE</small></span>
-                </div>
+                <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} />
               </section>
 
               <section className="workload-section">
