@@ -45,7 +45,6 @@ function App() {
   const finishIntro = useCallback(() => { sessionStorage.setItem('leon-intro-seen-v3', '1'); setIntroVisible(false) }, [])
   const [chatError, setChatError] = useState<LeonApiError | null>(null)
   const [mobileNav, setMobileNav] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [clockNow, setClockNow] = useState(() => new Date())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
@@ -205,15 +204,9 @@ function App() {
       <main className="main-area">
         <header className="topbar desktop-topbar">
           <div className="topbar-left desktop-menu-wrap">
-            <button className="desktop-menu-button" onClick={() => setMenuOpen(open => !open)} aria-label="Toggle desktop menu" aria-expanded={menuOpen}><Menu size={19}/></button>
+            <button className="desktop-menu-button" onClick={() => setMobileNav(open => !open)} aria-label="Toggle navigation menu" aria-expanded={mobileNav}><Menu size={19}/></button>
             <div className="desktop-location"><span>04</span><strong>{active === 'Overview' ? 'DESKTOP HOME' : active.toUpperCase()}</strong></div>
-            {menuOpen && <div className="desktop-menu-panel" role="menu">
-              <div className="desktop-menu-heading">LEON WORKSPACE</div>
-              <button role="menuitem" onClick={() => { setActive('Courses'); setMenuOpen(false) }}><GraduationCap size={16}/> Courses</button>
-              <button role="menuitem" onClick={() => { setSettingsOpen(true); setMenuOpen(false) }}><Settings size={16}/> Settings</button>
-              <button role="menuitem" onClick={() => { setMenuOpen(false); void handleSignOut() }}><LogOut size={16}/> Sign out</button>
-              {logoutError && <p className="logout-error" role="alert">{logoutError}</p>}
-            </div>}
+
           </div>
           <div className="desktop-clock" aria-label="Current local date and time">
             <span>{new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }).format(clockNow).toUpperCase()}</span>
@@ -258,16 +251,12 @@ function App() {
                   </form>
                   <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>PRIVATE ACADEMIC READ ACCESS ENABLED</span></div>
                 </div>
-                <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} />
-              </section>
-
-              <section className="signal-strip" aria-label="Workspace signals">
-                <div className="signal-item"><span className="signal-label">OPEN TASKS</span><strong>{openTasks.length.toString().padStart(2, '0')}</strong><span className="signal-foot">in your workspace</span></div>
-                <div className="signal-separator"/>
-                <div className="signal-item"><span className="signal-label">COMPLETED</span><strong>{completed.toString().padStart(2, '0')}</strong><span className="signal-foot">marked complete</span></div>
-                <div className="signal-separator"/>
-                <div className="signal-item focus-signal"><span className="signal-label">FOCUS SIGNAL</span><div className="signal-wave"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div><span className="signal-foot">Build momentum, one step at a time</span></div>
-                <div className="signal-status"><Activity size={14}/><span>LOCAL PREVIEW</span></div>
+                <div className="galaxy-visual" role="img" aria-label="A continuously moving blue spiral galaxy">
+                  <div className="galaxy-halo"/>
+                  <div className="galaxy-disc"><span className="galaxy-arm galaxy-arm-one"/><span className="galaxy-arm galaxy-arm-two"/><span className="galaxy-arm galaxy-arm-three"/><span className="galaxy-core"/></div>
+                  <div className="galaxy-stars galaxy-stars-one"/><div className="galaxy-stars galaxy-stars-two"/>
+                  <span className="galaxy-caption">LEON <small>YOUR ACADEMIC INTELLIGENCE</small></span>
+                </div>
               </section>
 
               <section className="workload-section">
