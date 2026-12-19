@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -16,6 +16,7 @@ from app.config import (
 from app.auth import get_current_supabase_user
 from app.services.academic_context import get_academic_context
 from app.services.ai import AIServiceError, ConversationTurn, get_ai_provider
+from app.services.course_outline import extract_course_outline
 
 app = FastAPI(
     title="LEON API",
@@ -141,6 +142,24 @@ def ai_chat(
         ) from None
 
     return ChatResponse(reply=reply, model=provider.model)
+
+
+@app.post("/api/courses/extract-outline")
+async def extract_outline(
+    file: UploadFile = File(...),
+    user: dict = Depends(get_current_supabase_user),
+):
+    # Authentication is required; extraction does not write to the user's records.
+    del user
+    try:
+        data = await file.read(12 * 1024 * 1024 + 1)
+        if len(data) > 12 * 1024 * 1024:
+            raise AIServiceError(413, "That file is too large. Please keep course outlines under 12 MB.")
+        return extract_course_outline(file.filename or "outline.txt", data)
+    except AIServiceError as error:
+        raise HTTPException(status_code=error.status_code, detail=error.detail) from None
+    finally:
+        await file.close()
 
 
 @app.get("/api/v1")
