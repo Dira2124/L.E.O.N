@@ -14,6 +14,7 @@ from app.config import (
     get_gemini_config,
 )
 from app.auth import get_current_supabase_user
+from app.services.academic_context import get_academic_context
 from app.services.ai import AIServiceError, ConversationTurn, get_ai_provider
 
 app = FastAPI(
@@ -29,6 +30,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 @app.get("/api/health")
 def health():
@@ -91,28 +93,47 @@ def gemini_health():
         "model": config.model or None,
     }
 
+
 @app.get("/api/health/supabase")
 def supabase_health():
     url = os.getenv("SUPABASE_URL", "").strip()
+    publishable_key = (
+        os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
+        or os.getenv("SUPABASE_ANON_KEY", "").strip()
+    )
     return {
-        "configured": bool(url),
+        "configured": bool(url and publishable_key),
         "project_matches": url.rstrip("/").endswith(
             "ripidkozbyiwajdxhgpm.supabase.co"
         ),
+        "academic_read_access": bool(url and publishable_key),
     }
+
 
 @app.post("/api/ai/chat", response_model=ChatResponse)
 def ai_chat(
     request: ChatRequest,
-    _user: dict = Depends(get_current_supabase_user),
+    user: dict = Depends(get_current_supabase_user),
 ):
     try:
+        access_token = user.get("_access_token")
+        if not isinstance(access_token, str) or not access_token:
+            raise AIServiceError(401, "A valid signed-in session is required to read academic data.")
+
+        academic_context = get_academic_context(
+            user=user,
+            access_token=access_token,
+        )
         provider = get_ai_provider()
         history = [
             ConversationTurn(role=turn.role, content=turn.content)
             for turn in request.history
         ]
-        reply = provider.generate_reply(request.message, history)
+        reply = provider.generate_reply(
+            request.message,
+            history,
+            academic_context=academic_context,
+        )
     except AIServiceError as error:
         raise HTTPException(
             status_code=error.status_code,
@@ -127,6 +148,7 @@ def api_root():
     return {
         "name": "LEON",
         "version": "0.1.0",
-        "stage": "foundation",
-        "ai_connected": False,
+        "stage": "academic-read-access",
+        "ai_connected": True,
+        "academic_read_access": True,
     }
