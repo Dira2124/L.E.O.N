@@ -41,8 +41,7 @@ export function CourseOutlineImporter({ onComplete, onClose }: { onComplete: () 
       }).select('id').single()
       if (courseError || !course) throw courseError || new Error('Could not create the course.')
       const courseId = course.id as string
-      const assessments = [...draft.assignments, ...draft.exams]
-      for (const item of assessments) {
+      for (const item of [...draft.assignments, ...draft.exams]) {
         const { error: saveError } = await db.from('assignments').insert({
           user_id: user.id, course_id: courseId, title: item.title,
           description: item.description, due_on: item.due_on,
@@ -60,7 +59,7 @@ export function CourseOutlineImporter({ onComplete, onClose }: { onComplete: () 
       }
       const days: Record<string, string> = { Monday: 'MO', Tuesday: 'TU', Wednesday: 'WE', Thursday: 'TH', Friday: 'FR', Saturday: 'SA', Sunday: 'SU' }
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-      for (const meeting of draft.class_meetings) {
+      for (const meeting of draft.class_meetings.filter(item => !item.section || item.section === section)) {
         if (!meeting.weekday || !meeting.start_time || !meeting.end_time || !meeting.start_date) continue
         const start = new Date(meeting.start_date + 'T' + meeting.start_time + ':00')
         const end = new Date(meeting.start_date + 'T' + meeting.end_time + ':00')
@@ -80,19 +79,25 @@ export function CourseOutlineImporter({ onComplete, onClose }: { onComplete: () 
     finally { setBusy(false) }
   }
 
+  const selectedMeetings = draft?.class_meetings.filter(item => !item.section || item.section === section) ?? []
+
   return <section className="course-import-panel">
     <div className="academic-form-head"><strong>Import course outline</strong><button type="button" onClick={onClose} aria-label="Close importer"><X size={17}/></button></div>
     <p className="muted">Upload a PDF, Word document, or text file. LEON will extract the information for your review. Nothing is saved until you approve.</p>
     <label className="outline-upload"><FileUp size={16}/>{busy ? 'Working…' : 'Choose course outline'}<input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" disabled={busy} onChange={event => void analyse(event.target.files?.[0])}/></label>
     {error && <p className="academic-error" role="alert">{error}</p>}
     {draft && <>
-      <div className="outline-review-heading"><strong>Review extracted information</strong><span>{draft.assignments.length + draft.exams.length} assessments · {draft.readings.length} readings · {draft.class_meetings.length} class meetings</span></div>
+      <div className="outline-review-heading"><strong>Review extracted information</strong><span>{draft.assignments.length + draft.exams.length} assessments · {draft.readings.length} readings · {selectedMeetings.length} meetings for selected section</span></div>
       <label>Course title<input value={title} onChange={event => setTitle(event.target.value)}/></label>
       <label>Course code<input value={code} onChange={event => setCode(event.target.value)}/></label>
-      <label>Section<input value={section} onChange={event => setSection(event.target.value)}/></label>
+      <label>Section
+        {draft.course.sections.length > 0
+          ? <select value={section} onChange={event => setSection(event.target.value)}>{draft.course.sections.map(value => <option key={value} value={value}>{value}</option>)}</select>
+          : <input value={section} onChange={event => setSection(event.target.value)}/>}
+      </label>
       <label>Instructor<input value={instructor} onChange={event => setInstructor(event.target.value)}/></label>
       <div className="outline-review-list">
-        {([['Assignments', draft.assignments], ['Exams', draft.exams], ['Readings', draft.readings], ['Class meetings', draft.class_meetings]] as const).map(([label, items]) => <div key={label}><strong>{label} ({items.length})</strong>{items.map((item, index) => <p key={index}>{item.title || title}<small>{'due_on' in item ? item.due_on || 'No date extracted' : item.weekday || 'Schedule needs review'}</small></p>)}</div>)}
+        {([['Assignments', draft.assignments], ['Exams', draft.exams], ['Readings', draft.readings], ['Class meetings', selectedMeetings]] as const).map(([label, items]) => <div key={label}><strong>{label} ({items.length})</strong>{items.map((item, index) => <p key={index}>{item.title || title}<small>{'due_on' in item ? item.due_on || item.description || 'No date extracted' : [item.weekday, item.start_time && item.end_time ? item.start_time + '–' + item.end_time : '', item.location].filter(Boolean).join(' · ') || 'Schedule needs review'}</small></p>)}</div>)}
       </div>
       {draft.uncertainties.length > 0 && <div className="outline-uncertainties"><strong>Needs your attention</strong>{draft.uncertainties.map((item, index) => <p key={index}>{item}</p>)}</div>}
       <button className="academic-save" disabled={busy || !title.trim()} onClick={() => void approve()}>{busy ? <LoaderCircle className="thinking-spinner" size={15}/> : null} Approve and import course</button>
