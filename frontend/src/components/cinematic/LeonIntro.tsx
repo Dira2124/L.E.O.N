@@ -3,15 +3,15 @@ import { useEffect, useRef, useState } from 'react'
 type Stage = 'darkness' | 'gathering' | 'presence' | 'alignment' | 'identity' | 'approach' | 'burst' | 'desktop' | 'complete'
 
 const beats: { stage: Stage; duration: number }[] = [
-  { stage: 'darkness', duration: 1200 },
-  { stage: 'gathering', duration: 1700 },
-  { stage: 'presence', duration: 1900 },
-  { stage: 'alignment', duration: 1400 },
-  { stage: 'identity', duration: 2300 },
-  { stage: 'approach', duration: 1300 },
-  { stage: 'burst', duration: 700 },
-  { stage: 'desktop', duration: 2400 },
-  { stage: 'complete', duration: 700 },
+  { stage: 'darkness', duration: 500 },
+  { stage: 'gathering', duration: 1500 },
+  { stage: 'presence', duration: 1500 },
+  { stage: 'alignment', duration: 1100 },
+  { stage: 'identity', duration: 1900 },
+  { stage: 'approach', duration: 1000 },
+  { stage: 'burst', duration: 550 },
+  { stage: 'desktop', duration: 1700 },
+  { stage: 'complete', duration: 450 },
 ]
 
 interface Props { onComplete: () => void }
@@ -81,7 +81,7 @@ export function LeonIntro({ onComplete }: Props) {
     return () => window.clearTimeout(timeout)
   }, [onComplete])
 
-  const skip = () => { sessionStorage.setItem('leon-intro-seen', '1'); onComplete() }
+  const skip = () => { sessionStorage.setItem('leon-intro-seen-v2', '1'); onComplete() }
   const background = stage === 'desktop' || stage === 'complete' ? '/leon/desktop-home.svg'
     : stage === 'burst' || stage === 'approach' ? '/leon/transformation.svg'
     : stage === 'identity' ? '/leon/leon-reveal.svg' : '/leon/opening-screen.svg'
