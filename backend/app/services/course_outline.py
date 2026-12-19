@@ -18,7 +18,7 @@ _MONTHS = {name.lower(): number for number, name in enumerate(("", "January", "F
 
 
 def _clean(value: str | None) -> str:
-    return re.sub(r"\\s+", " ", value or "").strip(" \\t|•·-:")
+    return re.sub(r"\s+", " ", value or "").strip(" \t|•·-:")
 
 
 def _read_document(filename: str, data: bytes) -> tuple[str, list[list[list[str]]]]:
@@ -41,10 +41,10 @@ def _read_document(filename: str, data: bytes) -> tuple[str, list[list[list[str]
                                 tables.append(rows)
                     except Exception:
                         pass
-                text = "\\n".join(pages)
+                text = "\n".join(pages)
         elif suffix == ".docx":
             doc = Document(io.BytesIO(data))
-            text = "\\n".join([p.text for p in doc.paragraphs])
+            text = "\n".join([p.text for p in doc.paragraphs])
             for table in doc.tables:
                 tables.append([[_clean(cell.text) for cell in row.cells] for row in table.rows])
         else:
@@ -60,16 +60,16 @@ def _read_document(filename: str, data: bytes) -> tuple[str, list[list[list[str]
 
 
 def _year_from_text(text: str) -> int | None:
-    match = re.search(r"\\b(?:Winter|Spring|Fall|Summer)\\s+(20\\d{2})\\b", text, re.I)
+    match = re.search(r"\b(?:Winter|Spring|Fall|Summer)\s+(20\d{2})\b", text, re.I)
     if not match:
-        match = re.search(r"\\bPublished\\s+[A-Z][a-z]+\\s+\\d{1,2},\\s*(20\\d{2})", text)
+        match = re.search(r"\bPublished\s+[A-Z][a-z]+\s+\d{1,2},\s*(20\d{2})", text)
     return int(match.group(1)) if match else None
 
 
 def _date_value(raw: str, year: int | None) -> str | None:
     raw = _clean(raw)
-    full = re.search(r"\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d{2}))?\\b", raw, re.I)
-    numeric = re.search(r"\\b(20\\d{2})[-/](\\d{1,2})[-/](\\d{1,2})\\b", raw)
+    full = re.search(r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d{2}))?\b", raw, re.I)
+    numeric = re.search(r"\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b", raw)
     try:
         if numeric:
             return date(int(numeric.group(1)), int(numeric.group(2)), int(numeric.group(3))).isoformat()
@@ -84,11 +84,11 @@ def _date_value(raw: str, year: int | None) -> str | None:
 
 
 def _time_range(raw: str) -> tuple[str, str] | None:
-    match = re.search(r"(\\d{1,2}:?\\d{0,2}\\s*(?:AM|PM))\\s*(?:-|–|to)\\s*(\\d{1,2}:?\\d{0,2}\\s*(?:AM|PM))", raw, re.I)
+    match = re.search(r"(\d{1,2}:?\d{0,2}\s*(?:AM|PM))\s*(?:-|–|to)\s*(\d{1,2}:?\d{0,2}\s*(?:AM|PM))", raw, re.I)
     if not match:
         return None
     def convert(value: str) -> str | None:
-        m = re.fullmatch(r"(\\d{1,2})(?::?(\\d{2}))?\\s*(AM|PM)", value.strip(), re.I)
+        m = re.fullmatch(r"(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)", value.strip(), re.I)
         if not m: return None
         hour, minute, mer = int(m.group(1)), int(m.group(2) or 0), m.group(3).upper()
         if not 1 <= hour <= 12 or minute > 59: return None
@@ -99,11 +99,11 @@ def _time_range(raw: str) -> tuple[str, str] | None:
 
 
 def _extract_course(text: str) -> dict[str, Any]:
-    code_match = re.search(r"\\b([A-Z]{2,6})\\s*(\\d{2,4}[A-Z]?)\\s+(?:Winter|Spring|Fall|Summer)\\s+20\\d{2}\\s*\\n\\s*([^\\n]+)", text, re.I)
+    code_match = re.search(r"\b([A-Z]{2,6})\s*(\d{2,4}[A-Z]?)\s+(?:Winter|Spring|Fall|Summer)\s+20\d{2}\s*\n\s*([^\n]+)", text, re.I)
     if not code_match:
-        code_match = re.search(r"\\b([A-Z]{2,6})\\s*(\\d{2,4}[A-Z]?)\\s*\\n\\s*([^\\n]+)", text)
-    section_match = re.search(r"\\bSection\\s+([0-9]{3})\\b", text, re.I)
-    instructor_match = re.search(r"\\b([A-Z][a-z]+\\s+[A-Z][a-z]+)\\b", text[text.find("Class Schedule"):text.find("Instructional Team")] if "Class Schedule" in text and "Instructional Team" in text else "")
+        code_match = re.search(r"\b([A-Z]{2,6})\s*(\d{2,4}[A-Z]?)\s*\n\s*([^\n]+)", text)
+    section_match = re.search(r"\bSection\s+([0-9]{3})\b", text, re.I)
+    instructor_match = re.search(r"\b([A-Z][a-z]+\s+[A-Z][a-z]+)\b", text[text.find("Class Schedule"):text.find("Instructional Team")] if "Class Schedule" in text and "Instructional Team" in text else "")
     return {
         "course_code": f"{code_match.group(1).upper()} {code_match.group(2)}" if code_match else None,
         "title": _clean(code_match.group(3)) if code_match else None,
@@ -124,15 +124,15 @@ def _schedule_tables(tables: list[list[list[str]]], year: int | None) -> tuple[l
             continue
         for row in table[1:]:
             joined = " ".join(row)
-            course = re.search(r"\\b([A-Z]{2,6})\\s*(\\d{2,4}[A-Z]?)\\s+(\\d{3})\\b", joined)
+            course = re.search(r"\b([A-Z]{2,6})\s*(\d{2,4}[A-Z]?)\s+(\d{3})\b", joined)
             if not course:
                 continue
             section = course.group(3)
             sections.add(section)
-            day_cell = next((cell for cell in row if re.search(r"\\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)", cell, re.I)), "")
+            day_cell = next((cell for cell in row if re.search(r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)", cell, re.I)), "")
             time_cell = next((cell for cell in row if _time_range(cell)), "")
-            date_cell = next((cell for cell in row if re.search(r"\\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", cell, re.I)), "")
-            location = next((cell for cell in row if re.fullmatch(r"[A-Z]{1,5}\\s*\\d{3,5}", cell.strip())), None)
+            date_cell = next((cell for cell in row if re.search(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", cell, re.I)), "")
+            location = next((cell for cell in row if re.fullmatch(r"[A-Z]{1,5}\s*\d{3,5}", cell.strip())), None)
             time_range = _time_range(time_cell)
             start_date = _date_value(date_cell.split("-")[0], year)
             end_date = _date_value(date_cell.split("-")[-1], year) if "-" in date_cell else None
@@ -202,7 +202,7 @@ def extract_course_outline(filename: str, data: bytes) -> dict[str, Any]:
         uncertainties.append("No structured tables were detected. This outline may need manual review.")
     if not meetings:
         uncertainties.append("No complete recurring class schedule was confidently identified.")
-    if year is None and any(re.search(r"\\bJan|Feb|Mar|Apr\\b", " ".join(cell for row in table for cell in row), re.I) for table in tables):
+    if year is None and any(re.search(r"\bJan|Feb|Mar|Apr\b", " ".join(cell for row in table for cell in row), re.I) for table in tables):
         uncertainties.append("The term year was not explicit, so schedule dates were not inferred.")
     if not course["title"]:
         uncertainties.append("Course title was not confidently identified. Please enter it before importing.")
