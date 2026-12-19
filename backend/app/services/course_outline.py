@@ -260,12 +260,15 @@ def _class_plan_readings(tables: list[list[list[str]]], year: int | None) -> lis
             for index, raw_reading in enumerate(reading_lines):
                 if not raw_reading or not re.search(r"\\d", raw_reading):
                     continue
-                date_text = date_lines[min(index, len(date_lines) - 1)]
+                content_index = index
+                if len(reading_lines) == 1 and len(content_lines) > 1:
+                    content_index = next((i for i, value in enumerate(content_lines) if not re.search(r"reading week|test|midterm|final exam|^video:", value, re.I)), 0)
+                date_text = date_lines[min(content_index, len(date_lines) - 1)]
                 due_on = _date_value(date_text, year)
                 if not due_on:
                     continue
-                topic = content_lines[min(index, len(content_lines) - 1)] if content_lines else "Course reading"
-                if re.search(r"reading week|test|midterm|final exam", topic, re.I):
+                topic = content_lines[min(content_index, len(content_lines) - 1)] if content_lines else "Course reading"
+                if re.search(r"reading week|test|midterm|final exam|^video:", topic, re.I):
                     continue
                 topic = re.sub(r"^\\s*\\d+\\s*:\\s*", "", topic).strip()
                 pages = re.sub(r"\\s+", " ", raw_reading).strip(" ;,")
