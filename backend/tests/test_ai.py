@@ -49,7 +49,7 @@ class AIEndpointTests(unittest.TestCase):
             response = self.client.post("/api/ai/chat", json={"message": "Help me focus"})
 
         self.assertEqual(response.status_code, 503)
-        self.assertIn("GOOGLE_API_KEY", response.json()["detail"])
+        self.assertIn("LEON is temporarily unavailable", response.json()["detail"])
 
     def test_chat_passes_valid_history_and_returns_structured_reply(self):
         provider = FakeAIProvider()
@@ -96,7 +96,7 @@ class AIEndpointTests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 429)
         self.assertEqual(
             raised.exception.detail,
-            "Gemini quota or rate limit reached. Please wait before trying again.",
+            "LEON is handling too many requests right now. Please wait a moment and try again.",
         )
 
     def test_sdk_client_disables_automatic_retries(self):
