@@ -22,6 +22,7 @@ class AIProvider(Protocol):
         self,
         message: str,
         history: Sequence[ConversationTurn],
+        academic_context: str = "",
     ) -> str: ...
 
 
