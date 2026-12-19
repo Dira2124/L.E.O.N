@@ -67,6 +67,10 @@ def get_current_supabase_user(
         )
         if not isinstance(claims.get("sub"), str) or not claims["sub"]:
             raise _unauthorized()
+
+        # Keep the verified bearer token available to server-side PostgREST reads.
+        # It is never returned to the browser or included in model context.
+        claims["_access_token"] = credentials.credentials
         return claims
     except PyJWKClientConnectionError:
         raise HTTPException(
