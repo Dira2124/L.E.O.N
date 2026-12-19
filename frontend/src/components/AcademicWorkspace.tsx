@@ -75,6 +75,48 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
     try { const { error: dbError } = await getSupabaseClient().from(table).delete().eq('id', id); if (dbError) throw dbError; setNotice('Deleted.'); await load() }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not delete this item.') }
   }
+
+  async function removeCourse(course: Course) {
+    const label = [course.course_code, course.title, course.section ? 'Section ' + course.section : ''].filter(Boolean).join(' ')
+    if (!window.confirm('Delete ' + label + '? This will also permanently delete all assignments, tasks, and calendar events linked to this course. This cannot be undone.')) return
+    setSaving(true); setError(''); setNotice('')
+    try {
+      const db = getSupabaseClient()
+      const { data: courseTasks, error: taskLookupError } = await db.from('tasks').select('id').eq('course_id', course.id)
+      if (taskLookupError) throw taskLookupError
+      const taskIds = (courseTasks ?? []).map(item => item.id)
+      const { data: courseEvents, error: eventLookupError } = await db.from('calendar_events').select('id').eq('course_id', course.id)
+      if (eventLookupError) throw eventLookupError
+      const eventIds = (courseEvents ?? []).map(item => item.id)
+
+      if (eventIds.length) {
+        const { error } = await db.from('calendar_event_tasks').delete().in('calendar_event_id', eventIds)
+        if (error) throw error
+      }
+      if (taskIds.length) {
+        const { error } = await db.from('calendar_event_tasks').delete().in('task_id', taskIds)
+        if (error) throw error
+        const { error: dependencyError } = await db.from('task_dependencies').delete().or('task_id.in.(' + taskIds.join(',') + '),depends_on_task_id.in.(' + taskIds.join(',') + ')')
+        if (dependencyError) throw dependencyError
+      }
+      if (eventIds.length) {
+        const { error } = await db.from('calendar_events').delete().in('id', eventIds)
+        if (error) throw error
+      }
+      const { error: assignmentsError } = await db.from('assignments').delete().eq('course_id', course.id)
+      if (assignmentsError) throw assignmentsError
+      const { error: tasksError } = await db.from('tasks').delete().eq('course_id', course.id)
+      if (tasksError) throw tasksError
+      const { error: courseError } = await db.from('courses').delete().eq('id', course.id)
+      if (courseError) throw courseError
+      setNotice('Course and its linked assignments, tasks, and calendar events were deleted.')
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete the course and its linked records.')
+    } finally {
+      setSaving(false)
+    }
+  }
   async function addTaskToCalendar(task: Task) {
     if (!task.due_on) return
     setError(''); setNotice('')
@@ -123,7 +165,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
     {loading ? <div className="academic-loading"><LoaderCircle className="thinking-spinner"/> Loading your data…</div> : rows.length === 0 ? <div className="empty-panel"><CalendarDays size={25}/><h2>No {title.toLowerCase()} yet</h2><p>Add your first {title.slice(0,-1).toLowerCase()} to start building your academic workspace.</p></div> : <div className="academic-list">{rows.map(item => <article className="academic-row" key={item.id}>
       {tab === 'tasks' && <button className={'task-check ' + (item.status === 'completed' ? 'checked' : '')} onClick={() => void complete(item)} aria-label="Toggle completion">{item.status === 'completed' && <Check size={12}/>}</button>}
       <div className="academic-row-main"><strong className={item.status === 'completed' ? 'completed-text' : ''}>{item.course_code ? item.course_code + ' · ' : ''}{item.title}</strong><small>{tab === 'courses' ? [item.section && 'Section ' + item.section, item.instructor].filter(Boolean).join(' · ') || 'Course' : [courses.find(c => c.id === item.course_id)?.course_code, dateLabel(item), item.priority && 'Priority: ' + item.priority, item.status?.replace('_',' ')].filter(Boolean).join(' · ')}</small>{item.description && <p>{item.description}</p>}</div>
-      {tab === 'tasks' && item.due_on && <button className="academic-calendar-action" onClick={() => void addTaskToCalendar(item)} title="Add deadline to calendar"><CalendarDays size={14}/> Calendar</button>}<button className="academic-icon-action" onClick={() => startEdit(item)} aria-label="Edit"><Pencil size={15}/></button><button className="academic-icon-action danger" onClick={() => void remove(table,item.id)} aria-label="Delete"><Trash2 size={15}/></button>
+      {tab === 'tasks' && item.due_on && <button className="academic-calendar-action" onClick={() => void addTaskToCalendar(item)} title="Add deadline to calendar"><CalendarDays size={14}/> Calendar</button>}<button className="academic-icon-action" onClick={() => startEdit(item)} aria-label="Edit"><Pencil size={15}/></button><button className="academic-icon-action danger" onClick={() => tab === 'courses' ? void removeCourse(item as Course) : void remove(table,item.id)} aria-label={tab === 'courses' ? 'Delete course and all linked records' : 'Delete'} disabled={saving}><Trash2 size={15}/></button>
     </article>)}</div>}
   </section>
 }
