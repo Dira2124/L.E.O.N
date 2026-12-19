@@ -107,11 +107,11 @@ class SupabaseAuthTests(unittest.TestCase):
         class FakeProvider:
             model = "gemini-test"
 
-            def generate_reply(self, message, history):
+            def generate_reply(self, message, history, academic_context=""):
                 return f"Received: {message}"
 
         token = self._token()
-        with mock_patch("app.main.get_ai_provider", return_value=FakeProvider()):
+        with mock_patch("app.main.get_academic_context", return_value="No academic records found"), mock_patch("app.main.get_ai_provider", return_value=FakeProvider()):
             response = self._post_chat(
                 token=token,
                 body={"message": "Plan my afternoon", "user_id": "untrusted"},
