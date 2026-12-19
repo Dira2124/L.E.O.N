@@ -19,3 +19,5 @@
 .outline-uncertainties{padding:12px;border-left:3px solid var(--accent);background:var(--panel,rgba(255,255,255,.04));font-size:13px}
 .outline-uncertainties p{margin:7px 0 0;color:var(--muted)}
 @media(max-width:640px){.outline-review-list{grid-template-columns:1fr}.academic-toolbar-actions{justify-content:flex-end}}
+
+.academic-inline-check{display:flex!important;grid-column:1/-1;align-items:center;gap:9px;color:var(--muted)}.academic-inline-check input{width:auto!important}
