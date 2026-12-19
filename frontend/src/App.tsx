@@ -84,7 +84,6 @@ function App() {
 
   const completed = tasks.filter(task => task.done).length
   const openTasks = tasks.filter(task => !task.done)
-  const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())
 
   function toggleTask(id: number) {
     setTasks(current => current.map(task => task.id === id ? { ...task, done: !task.done } : task))
