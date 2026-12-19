@@ -111,12 +111,7 @@ Run backend tests from `backend` with:
 python -m unittest discover -s tests -v
 ```
 
-The backend also requires `SUPABASE_URL` set to the same Project URL used by
-the frontend. FastAPI validates Supabase access-token signatures through the
-project's public JWKS endpoint, and checks issuer, expiration, and the
-`authenticated` audience before accepting `POST /api/ai/chat`. The endpoint
-requires the frontend's `Authorization: Bearer <access-token>` header; no
-service-role credential is used.
+The backend requires `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (the same public URL and publishable key used by the frontend). For every chat request, LEON uses the signed-in user's bearer token to read that user's courses, tasks, assignments, and calendar events through Supabase REST. Row Level Security remains authoritative; no service-role credential is used. The backend also accepts `SUPABASE_ANON_KEY` as a compatibility alternative for older project configurations. Never use a service-role key for this setting. LEON currently retrieves up to 30 records per academic table for each chat request. Chat-based record changes are not enabled yet.
 
 To try the integrated dashboard, start FastAPI and Vite in separate terminals.
 After signing in, use the LEON panel on the Overview page. To test that the API
