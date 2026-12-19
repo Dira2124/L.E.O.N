@@ -739,3 +739,71 @@ body{background:#070d18}
 .calendar-upcoming-item>button{border:0;background:transparent;color:var(--accent);font-size:10px}
 @media(max-width:760px){.calendar-upcoming-item{grid-template-columns:40px minmax(0,1fr) auto}.calendar-priority-tag{display:none}.desktop-home-content>.leon-stage{padding:16px!important}}
 
+
+
+/* Restore the intended collapsible left navigation rail. */
+.app-shell .sidebar{
+  position:fixed;
+  top:0;
+  right:auto;
+  bottom:0;
+  left:0;
+  z-index:30;
+  width:238px;
+  min-width:238px;
+  max-width:238px;
+  height:100vh;
+  max-height:100vh;
+  box-sizing:border-box;
+  overflow-y:auto;
+  transform:none;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  padding:27px 17px 17px;
+  border:0;
+  border-right:1px solid rgba(188,203,226,.12);
+  border-radius:0 18px 18px 0;
+  background:rgba(8,15,28,.97);
+}
+.app-shell .sidebar .brand{display:flex;align-items:center;padding:0 7px 42px}
+.app-shell .sidebar .workspace-label{display:block;padding:0 12px 12px}
+.app-shell .sidebar nav{display:grid;align-items:stretch;gap:4px}
+.app-shell .sidebar .nav-item,
+.app-shell .sidebar .dock-settings{
+  width:100%;
+  min-height:44px;
+  padding:11px 12px;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:#aebbd0;
+  font-size:12px;
+  text-align:left;
+}
+.app-shell .sidebar .nav-item svg,
+.app-shell .sidebar .dock-settings svg{width:19px;height:19px;flex:0 0 19px}
+.app-shell .sidebar .nav-item.active{background:rgba(201,169,106,.13);border-color:rgba(201,169,106,.2);color:#e3c27f}
+.app-shell .sidebar .sidebar-bottom{display:block;margin-top:auto}
+.app-shell .sidebar .sidebar-note{display:flex}
+.app-shell .sidebar .settings-link,
+.app-shell .sidebar .signout-link{display:flex}
+.app-shell .sidebar .profile{display:flex}
+.app-shell .main-area{margin-left:238px!important}
+@media(max-width:680px){
+  .app-shell .sidebar{
+    top:0;bottom:0;left:0;
+    width:275px;min-width:275px;max-width:275px;
+    height:100vh;max-height:100vh;
+    transform:translateX(-100%);
+    border-radius:0 18px 18px 0;
+  }
+  .app-shell .sidebar.sidebar-open{transform:translateX(0)}
+  .app-shell .main-area{margin-left:0!important}
+}
