@@ -226,6 +226,64 @@ def _assessment_and_reading_tables(tables: list[list[list[str]]], year: int | No
     return unique(assignments), unique(exams), unique(readings)
 
 
+
+def _class_plan_readings(tables: list[list[list[str]]], year: int | None) -> list[dict[str, Any]]:
+    """Extract dated reading assignments from class-plan tables, including page-split continuations."""
+    readings: list[dict[str, Any]] = []
+    in_class_plan = False
+    for table in tables:
+        if not table:
+            continue
+        header = " ".join(_clean(cell).lower() for cell in table[0])
+        is_header = "date" in header and "content" in header and "reading" in header
+        if is_header:
+            in_class_plan = True
+            rows = table[1:]
+        elif in_class_plan and len(table[0]) >= 4:
+            # PDF table extraction often loses the repeated header on the next page.
+            rows = table
+        else:
+            if in_class_plan and ("title" in header or "component" in header or "required" in header):
+                in_class_plan = False
+            continue
+
+        for row in rows:
+            if len(row) < 4:
+                continue
+            date_lines = [_clean(value) for value in str(row[1] or "").splitlines() if _clean(value)]
+            content_lines = [_clean(value) for value in str(row[2] or "").splitlines() if _clean(value)]
+            reading_lines = [_clean(value) for value in str(row[3] or "").splitlines() if _clean(value)]
+            if not date_lines or not reading_lines:
+                continue
+            # Each reading line normally aligns with the same-index date/content line.
+            # A single merged reading cell applies to the first scheduled class in that row.
+            for index, raw_reading in enumerate(reading_lines):
+                if not raw_reading or not re.search(r"\\d", raw_reading):
+                    continue
+                date_text = date_lines[min(index, len(date_lines) - 1)]
+                due_on = _date_value(date_text, year)
+                if not due_on:
+                    continue
+                topic = content_lines[min(index, len(content_lines) - 1)] if content_lines else "Course reading"
+                if re.search(r"reading week|test|midterm|final exam", topic, re.I):
+                    continue
+                topic = re.sub(r"^\\s*\\d+\\s*:\\s*", "", topic).strip()
+                pages = re.sub(r"\\s+", " ", raw_reading).strip(" ;,")
+                readings.append({
+                    "title": f"Read pages {pages}" + (f" — {topic}" if topic else ""),
+                    "description": f"Assigned reading for {topic}. Textbook: Geosystems: An Introduction to Physical Geography. Pages {pages}.",
+                    "due_on": due_on,
+                })
+    unique: list[dict[str, Any]] = []
+    seen: set[tuple[str, str | None]] = set()
+    for item in readings:
+        key = (item["title"].lower(), item["due_on"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(item)
+    return unique
+
+
 def extract_course_outline(filename: str, data: bytes) -> dict[str, Any]:
     if len(data) > _MAX_UPLOAD_BYTES:
         raise AIServiceError(413, "That file is too large. Please keep course outlines under 12 MB.")
@@ -241,7 +299,7 @@ def extract_course_outline(filename: str, data: bytes) -> dict[str, Any]:
     if schedule_instructor:
         course["instructor"] = schedule_instructor
     assignments, exams, readings = _assessment_and_reading_tables(tables, year)
-    uncertainties: list[str] = []
+    # The textbook table identifies the source; the class plan supplies the actual dated page assignments.\n    scheduled_readings = _class_plan_readings(tables, year)\n    if scheduled_readings:\n        readings = scheduled_readings\n    uncertainties: list[str] = []
     if not tables:
         uncertainties.append("No structured tables were detected. This outline may need manual review.")
     if not meetings:
