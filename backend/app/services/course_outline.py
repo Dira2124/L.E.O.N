@@ -5,7 +5,7 @@ import re
 from datetime import date
 from typing import Any
 
-import fitz
+import pymupdf
 from docx import Document
 
 from app.services.ai import AIServiceError
@@ -28,7 +28,7 @@ def _read_document(filename: str, data: bytes) -> tuple[str, list[list[list[str]
     tables: list[list[list[str]]] = []
     try:
         if suffix == ".pdf":
-            with fitz.open(stream=data, filetype="pdf") as pdf:
+            with pymupdf.open(stream=data, filetype="pdf") as pdf:
                 if pdf.needs_pass:
                     raise AIServiceError(422, "This PDF is password-protected. Please upload an unlocked copy.")
                 pages = []
@@ -152,6 +152,44 @@ def _schedule_tables(tables: list[list[list[str]]], year: int | None) -> tuple[l
     return meetings, sorted(sections)
 
 
+
+def _schedule_from_text(text: str, year: int | None) -> tuple[list[dict[str, Any]], list[str], str | None]:
+    """Fallback for visually aligned PDF schedules whose grid is not detected as a table."""
+    lines = [_clean(line) for line in text.splitlines() if _clean(line)]
+    meetings: list[dict[str, Any]] = []
+    sections: set[str] = set()
+    instructor: str | None = None
+    for index, line in enumerate(lines):
+        course = re.search(r"\\b[A-Z]{2,6}\\s*\\d{2,4}[A-Z]?\\s+(\\d{3})\\s*\\[(LEC|TUT)\\]", line, re.I)
+        if not course:
+            continue
+        section, kind = course.group(1), course.group(2).upper()
+        sections.add(section)
+        window = lines[index + 1:index + 8]
+        day_line = next((value for value in window if re.search(r"\\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)", value, re.I)), "")
+        time_line = next((value for value in window if _time_range(value)), "")
+        date_line = next((value for value in window if re.search(r"\\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", value, re.I) and "-" in value), "")
+        location = next((value for value in window if re.fullmatch(r"[A-Z]{1,5}\\s*\\d{3,5}", value)), None)
+        time_range = _time_range(time_line)
+        start_date = _date_value(date_line.split("-")[0], year) if date_line else None
+        end_date = _date_value(date_line.split("-")[-1], year) if date_line else None
+        day_tokens = re.findall(r"Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?", day_line, re.I)
+        if time_range and start_date and day_tokens:
+            for token in day_tokens:
+                meetings.append({
+                    "title": f"{'Tutorial' if kind == 'TUT' else 'Lecture'} · Section {section}",
+                    "description": None, "weekday": _DAY_MAP[token.lower()],
+                    "start_time": time_range[0], "end_time": time_range[1],
+                    "location": location, "start_date": start_date, "end_date": end_date,
+                    "section": section,
+                })
+        # Instructor name is generally the last proper-name line in this row's text block.
+        for value in window:
+            if re.fullmatch(r"[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)?\\s+[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)?", value):
+                if value.lower() not in {"class schedule", "instructional team"}:
+                    instructor = instructor or value
+    return meetings, sorted(sections), instructor
+
 def _assessment_and_reading_tables(tables: list[list[list[str]]], year: int | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
     exams: list[dict[str, Any]] = []
     assignments: list[dict[str, Any]] = []
@@ -195,7 +233,13 @@ def extract_course_outline(filename: str, data: bytes) -> dict[str, Any]:
     year = _year_from_text(text)
     course = _extract_course(text)
     meetings, sections = _schedule_tables(tables, year)
+    text_meetings, text_sections, schedule_instructor = _schedule_from_text(text, year)
+    if not meetings:
+        meetings = text_meetings
+    sections = sorted(set(sections) | set(text_sections))
     course["sections"] = sections
+    if schedule_instructor:
+        course["instructor"] = schedule_instructor
     assignments, exams, readings = _assessment_and_reading_tables(tables, year)
     uncertainties: list[str] = []
     if not tables:
