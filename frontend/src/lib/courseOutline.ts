@@ -13,10 +13,11 @@ export type OutlineMeeting = {
   location: string | null
   start_date: string | null
   end_date: string | null
+  section: string | null
 }
 
 export type CourseOutlineDraft = {
-  course: { course_code: string | null; title: string | null; section: string | null; instructor: string | null }
+  course: { course_code: string | null; title: string | null; section: string | null; sections: string[]; instructor: string | null }
   assignments: OutlineItem[]
   readings: OutlineItem[]
   exams: OutlineItem[]
@@ -24,7 +25,7 @@ export type CourseOutlineDraft = {
   uncertainties: string[]
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000').replace(/\\/+$/, '')
 
 export async function extractCourseOutline(file: File, accessToken: string): Promise<CourseOutlineDraft> {
   const body = new FormData()
