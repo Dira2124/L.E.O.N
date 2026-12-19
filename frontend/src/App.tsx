@@ -11,6 +11,7 @@ import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
+import { DashboardFocus } from './components/DashboardFocus'
 import './academic.css'
 
 type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Notes' | 'Files' | 'Browser' | 'Courses'
@@ -262,16 +263,7 @@ function App() {
                   </form>
                   <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>PRIVATE ACADEMIC READ ACCESS ENABLED</span></div>
                 </div>
-                <div
-                  className={`leon-presence ${thinking ? 'is-thinking' : responding ? 'is-responding' : 'is-idle'}`}
-                  data-state={thinking ? 'thinking' : responding ? 'responding' : 'idle'}
-                  aria-label={thinking ? 'LEON is thinking' : responding ? 'LEON has responded' : 'LEON is ready'}
-                  role="img"
-                >
-                  <span className="leon-galaxy-core"/>
-                  <span className="leon-galaxy-ring"/>
-                  <span className="leon-galaxy-spark"/>
-                </div>
+                <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} />
               </section>
 
               <section className="signal-strip" aria-label="Workspace signals">
