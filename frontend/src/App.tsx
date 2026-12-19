@@ -2,7 +2,7 @@ import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, use
 import {
   Activity, ArrowRight, CalendarDays, Check, Clock3, Command,
   ListTodo, LoaderCircle, LogOut, Menu, Moon, Plus, RotateCcw, Send,
-  Settings, Sparkles, Sun, X
+  Settings, Sparkles, Sun, X, GraduationCap, CircleHelp
 } from 'lucide-react'
 import { AuthScreen } from './auth/AuthScreen'
 import { useAuth } from './auth/AuthContext'
