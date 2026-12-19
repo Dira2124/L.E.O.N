@@ -1,5 +1,5 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react'
-import { CalendarDays, Check, ChevronDown, Clock3, GraduationCap, ListTodo, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { CalendarDays, Check, GraduationCap, ListTodo, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { getSupabaseClient } from '../lib/supabase'
 
 type Course = { id: string; course_code: string | null; title: string; section: string | null; instructor: string | null }
