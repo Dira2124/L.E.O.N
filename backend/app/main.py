@@ -4,6 +4,7 @@ import os
 from typing import Literal
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -17,6 +18,7 @@ from app.auth import get_current_supabase_user
 from app.services.academic_context import get_academic_context
 from app.services.ai import AIServiceError, ConversationTurn, get_ai_provider
 from app.services.course_outline import extract_course_outline
+from app.services import google_calendar
 
 app = FastAPI(
     title="LEON API",
@@ -160,6 +162,45 @@ async def extract_outline(
         raise HTTPException(status_code=error.status_code, detail=error.detail) from None
     finally:
         await file.close()
+
+
+@app.get("/api/integrations/google/connect")
+async def google_calendar_connect(user: dict = Depends(get_current_supabase_user)):
+    url = await google_calendar.authorization_url(user["sub"])
+    return {"authorization_url": url}
+
+
+@app.get("/api/integrations/google/callback")
+async def google_calendar_callback(code: str | None = None, state: str | None = None, error: str | None = None):
+    if error:
+        return RedirectResponse("http://localhost:5173/?google_calendar=denied")
+    if not code or not state:
+        raise HTTPException(400, "Google authorization response is incomplete.")
+    await google_calendar.finish_authorization(code, state)
+    return RedirectResponse("http://localhost:5173/?google_calendar=connected")
+
+
+@app.get("/api/integrations/google/status")
+async def google_calendar_status(user: dict = Depends(get_current_supabase_user)):
+    return {"connected": await google_calendar.connection_status(user["sub"])}
+
+
+@app.post("/api/integrations/google/sync")
+async def google_calendar_sync(
+    time_min: str,
+    time_max: str,
+    user: dict = Depends(get_current_supabase_user),
+):
+    if len(time_min) > 40 or len(time_max) > 40 or time_min >= time_max:
+        raise HTTPException(422, "A valid time range is required.")
+    imported = await google_calendar.import_events(user["sub"], time_min, time_max)
+    return {"imported": imported}
+
+
+@app.delete("/api/integrations/google/disconnect")
+async def google_calendar_disconnect(user: dict = Depends(get_current_supabase_user)):
+    await google_calendar.disconnect(user["sub"])
+    return {"connected": False}
 
 
 @app.get("/api/v1")
