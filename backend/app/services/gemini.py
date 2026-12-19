@@ -31,7 +31,7 @@ class GeminiProvider:
         if not config.api_key:
             raise AIServiceError(
                 503,
-                "Gemini is not configured. Set GOOGLE_API_KEY in backend/.env.",
+                "LEON is temporarily unavailable. Please check the AI service configuration and try again.",
             )
         if not config.model:
             raise AIServiceError(503, "GEMINI_MODEL must not be empty.")
@@ -70,19 +70,19 @@ class GeminiProvider:
         except httpx2.TimeoutException:
             raise AIServiceError(
                 504,
-                "Gemini took too long to respond. Please try again.",
+                "LEON is taking longer than expected to respond. Please try again.",
             ) from None
         except httpx2.HTTPError:
             raise AIServiceError(
                 503,
-                "Could not reach Gemini. Check the backend's network connection and try again.",
+                "LEON is temporarily unreachable. Please try again in a moment.",
             ) from None
 
         reply = response.text
         if not reply or not reply.strip():
             raise AIServiceError(
                 502,
-                "Gemini returned an empty response. Please try again.",
+                "LEON couldn't form a response just now. Please try again.",
             )
         return reply.strip()
 
@@ -93,28 +93,28 @@ class GeminiProvider:
         if code == 429 or status in {"RESOURCE_EXHAUSTED", "TOO_MANY_REQUESTS"}:
             raise AIServiceError(
                 429,
-                "Gemini quota or rate limit reached. Please wait before trying again.",
+                "LEON is handling too many requests right now. Please wait a moment and try again.",
             ) from None
         if code == 404 or status in {"NOT_FOUND", "MODEL_NOT_FOUND"}:
             raise AIServiceError(
                 503,
-                f"Configured Gemini model '{self.model}' is unavailable. "
-                "Check GEMINI_MODEL and model access; no alternative model was selected.",
+                f"LEON's response service is temporarily unavailable. "
+                "Please try again later.",
             ) from None
         if code in {401, 403} or status in {"UNAUTHENTICATED", "PERMISSION_DENIED"}:
             raise AIServiceError(
                 503,
-                "Gemini rejected the configured credentials or model access. "
-                "Check GOOGLE_API_KEY and access to GEMINI_MODEL.",
+                "LEON's response service could not authenticate. "
+                "Please contact support if this continues.",
             ) from None
         if isinstance(code, int) and code >= 500:
             raise AIServiceError(
                 503,
-                "Gemini is temporarily unavailable. Please try again later.",
+                "LEON is temporarily unavailable. Please try again later.",
             ) from None
         raise AIServiceError(
             502,
-            "Gemini could not complete the request. Please try again.",
+            "LEON couldn't complete that request. Please try again.",
         ) from None
 
 
