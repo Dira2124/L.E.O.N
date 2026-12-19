@@ -241,7 +241,7 @@ function App() {
                     <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
                   </div>
                   <div className="leon-transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with LEON">
-                    {chat.length === 0 && <div className="leon-welcome"><Sparkles size={16}/><p>What would you like to work through? I don’t yet have access to your courses, tasks, or calendar—so I’ll stick to the context you share here.</p></div>}
+                    {chat.length === 0 && <div className="leon-welcome"><Sparkles size={16}/><p>What would you like to work through? I can now reference the courses, tasks, assignments, and calendar records in your LEON workspace. Ask me what’s coming up or what deserves your attention.</p></div>}
                     {chat.map(turn => (
                       <article key={turn.id} className={`chat-turn ${turn.role} ${turn.state}`}>
                         <div className="chat-turn-meta"><span>{turn.role === 'assistant' ? 'LEON' : 'YOU'}</span>{turn.state === 'sending' && <small>Sending…</small>}{turn.state === 'failed' && <small>Not delivered</small>}</div>
@@ -260,7 +260,7 @@ function App() {
                     <input ref={messageInputRef} value={message} onChange={event => setMessage(event.target.value)} placeholder="Ask LEON anything..." aria-label="Message LEON" maxLength={4000} disabled={thinking}/>
                     <button type="submit" aria-label="Send message" disabled={thinking || !message.trim()}>{thinking ? <LoaderCircle className="thinking-spinner" size={17}/> : <Send size={16}/>}</button>
                   </form>
-                  <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>YOUR ACADEMIC DATA IS NOT CONNECTED YET</span></div>
+                  <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>PRIVATE ACADEMIC READ ACCESS ENABLED</span></div>
                 </div>
                 <div
                   className={`leon-presence ${thinking ? 'is-thinking' : responding ? 'is-responding' : 'is-idle'}`}
@@ -308,7 +308,7 @@ function App() {
                   </aside>
                 </div>
               </section>
-              <div className="bottom-note"><CircleHelp size={14}/><span>LEON can converse with you, but cannot yet read your courses, assignments, tasks, or calendar.</span></div>
+              <div className="bottom-note"><CircleHelp size={14}/><span>LEON can read your courses, assignments, tasks, and calendar to help you plan. Changes to your records are not enabled through chat yet.</span></div>
             </>
           )}
 
