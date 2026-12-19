@@ -121,8 +121,8 @@ class AIEndpointTests(unittest.TestCase):
             provider._raise_api_error(error)
 
         self.assertEqual(raised.exception.status_code, 503)
-        self.assertIn("configured-model", raised.exception.detail)
-        self.assertIn("no alternative model", raised.exception.detail)
+        self.assertIn("temporarily unavailable", raised.exception.detail)
+        self.assertNotIn("no alternative model", raised.exception.detail)
 
     def test_provider_requires_a_configured_key(self):
         with self.assertRaises(AIServiceError) as raised:
