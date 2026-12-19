@@ -3,7 +3,7 @@ import { CalendarDays, Check, GraduationCap, ListTodo, LoaderCircle, Pencil, Plu
 import { getSupabaseClient } from '../lib/supabase'
 
 type Course = { id: string; course_code: string | null; title: string; section: string | null; instructor: string | null }
-type Task = { id: string; title: string; description: string | null; status: string; priority: string; course_id: string | null; created_at: string }
+type Task = { id: string; title: string; description: string | null; status: string; priority: string; course_id: string | null; due_on: string | null; created_at: string }
 type Assignment = { id: string; title: string; description: string | null; status: string; due_at: string | null; due_on: string | null; course_id: string | null }
 type Event = { id: string; title: string; description: string | null; event_type: string; starts_at: string | null; ends_at: string | null; start_date: string | null; course_id: string | null }
 type Tab = 'tasks' | 'assignments' | 'calendar' | 'courses'
@@ -29,7 +29,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
       const db = getSupabaseClient()
       const [c, t, a, e] = await Promise.all([
         db.from('courses').select('id,course_code,title,section,instructor').order('title'),
-        db.from('tasks').select('id,title,description,status,priority,course_id,created_at').order('created_at', { ascending: false }),
+        db.from('tasks').select('id,title,description,status,priority,course_id,due_on,created_at').order('created_at', { ascending: false }),
         db.from('assignments').select('id,title,description,status,due_at,due_on,course_id').order('due_at', { ascending: true, nullsFirst: false }),
         db.from('calendar_events').select('id,title,description,event_type,starts_at,ends_at,start_date,course_id').order('starts_at', { ascending: true, nullsFirst: false }),
       ])
@@ -55,7 +55,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
       let table = tab
       let payload: Record<string, unknown> = { user_id: user.id, title: form.title.trim() }
       if (tab === 'courses') payload = { ...payload, course_code: form.course_code.trim() || null, section: form.section.trim() || null, instructor: form.instructor.trim() || null }
-      if (tab === 'tasks') payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, priority: form.priority, status: 'open' }
+      if (tab === 'tasks') payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, priority: form.priority, due_on: form.due || null, status: 'open' }
       if (tab === 'assignments') payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, due_at: form.due ? new Date(form.due).toISOString() : null, due_timezone_id: Intl.DateTimeFormat().resolvedOptions().timeZone, status: 'not_started' }
       if (tab === 'calendar') {
         if (!form.starts || !form.ends || new Date(form.ends) <= new Date(form.starts)) throw new Error('Choose a valid start and end time.')
@@ -72,6 +72,23 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
     if (!window.confirm('Delete this item? This cannot be undone.')) return
     try { const { error: dbError } = await getSupabaseClient().from(table).delete().eq('id', id); if (dbError) throw dbError; setNotice('Deleted.'); await load() }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not delete this item.') }
+  }
+  async function addTaskToCalendar(task: Task) {
+    if (!task.due_on) return
+    setError(''); setNotice('')
+    try {
+      const db = getSupabaseClient()
+      const { data: { user } } = await db.auth.getUser()
+      if (!user) throw new Error('Your session has expired. Please sign in again.')
+      const next = new Date(task.due_on + 'T12:00:00')
+      next.setDate(next.getDate() + 1)
+      const endDate = next.getFullYear() + '-' + String(next.getMonth()+1).padStart(2,'0') + '-' + String(next.getDate()).padStart(2,'0')
+      const { data: event, error: eventError } = await db.from('calendar_events').insert({ user_id:user.id, title:'Deadline: ' + task.title, description:task.description, event_type:'flexible_session', starts_at:null, ends_at:null, start_date:task.due_on, end_date_exclusive:endDate, timezone_id:Intl.DateTimeFormat().resolvedOptions().timeZone, source_kind:'student', created_by_kind:'student', last_modified_by_kind:'student', course_id:task.course_id }).select('id').single()
+      if (eventError) throw eventError
+      const { error: linkError } = await db.from('calendar_event_tasks').insert({ user_id:user.id, calendar_event_id:event.id, task_id:task.id })
+      if (linkError) throw linkError
+      setNotice('Task deadline added to your calendar.')
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not add this deadline to your calendar.') }
   }
   async function complete(task: Task) {
     const next = task.status === 'completed' ? 'open' : 'completed'
@@ -94,7 +111,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
       {tab === 'courses' ? <><label>Course code<input value={form.course_code} onChange={e => setForm({ ...form, course_code: e.target.value })} placeholder="e.g. CS 135"/></label><label>Section<input value={form.section} onChange={e => setForm({ ...form, section: e.target.value })}/></label><label>Instructor<input value={form.instructor} onChange={e => setForm({ ...form, instructor: e.target.value })}/></label></> : <>
         <label>Description<textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows={2}/></label>
         <label>Course<select value={form.course_id} onChange={e => setForm({ ...form, course_id: e.target.value })}><option value="">No course</option>{courses.map(c => <option key={c.id} value={c.id}>{c.course_code ? c.course_code + ' — ' : ''}{c.title}</option>)}</select></label>
-        {tab === 'tasks' && <label>Priority<select value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>}
+        {tab === 'tasks' && <><label>Due date<input type="date" value={form.due} onChange={e => setForm({ ...form, due: e.target.value })}/></label><label>Priority<select value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label></>}
         {tab === 'assignments' && <label>Due date and time<input type="datetime-local" value={form.due} onChange={e => setForm({ ...form, due: e.target.value })}/></label>}
         {tab === 'calendar' && <><label>Starts<input required type="datetime-local" value={form.starts} onChange={e => setForm({ ...form, starts: e.target.value })}/></label><label>Ends<input required type="datetime-local" value={form.ends} onChange={e => setForm({ ...form, ends: e.target.value })}/></label></>}
       </>}
@@ -103,7 +120,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
     {loading ? <div className="academic-loading"><LoaderCircle className="thinking-spinner"/> Loading your data…</div> : rows.length === 0 ? <div className="empty-panel"><CalendarDays size={25}/><h2>No {title.toLowerCase()} yet</h2><p>Add your first {title.slice(0,-1).toLowerCase()} to start building your academic workspace.</p></div> : <div className="academic-list">{rows.map(item => <article className="academic-row" key={item.id}>
       {tab === 'tasks' && <button className={'task-check ' + (item.status === 'completed' ? 'checked' : '')} onClick={() => void complete(item)} aria-label="Toggle completion">{item.status === 'completed' && <Check size={12}/>}</button>}
       <div className="academic-row-main"><strong className={item.status === 'completed' ? 'completed-text' : ''}>{item.course_code ? item.course_code + ' · ' : ''}{item.title}</strong><small>{tab === 'courses' ? [item.section && 'Section ' + item.section, item.instructor].filter(Boolean).join(' · ') || 'Course' : [courses.find(c => c.id === item.course_id)?.course_code, dateLabel(item), item.priority && 'Priority: ' + item.priority, item.status?.replace('_',' ')].filter(Boolean).join(' · ')}</small>{item.description && <p>{item.description}</p>}</div>
-      <button className="academic-icon-action" onClick={() => startEdit(item)} aria-label="Edit"><Pencil size={15}/></button><button className="academic-icon-action danger" onClick={() => void remove(table,item.id)} aria-label="Delete"><Trash2 size={15}/></button>
+      {tab === 'tasks' && item.due_on && <button className="academic-calendar-action" onClick={() => void addTaskToCalendar(item)} title="Add deadline to calendar"><CalendarDays size={14}/> Calendar</button>}<button className="academic-icon-action" onClick={() => startEdit(item)} aria-label="Edit"><Pencil size={15}/></button><button className="academic-icon-action danger" onClick={() => void remove(table,item.id)} aria-label="Delete"><Trash2 size={15}/></button>
     </article>)}</div>}
   </section>
 }
