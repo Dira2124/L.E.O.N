@@ -41,3 +41,15 @@
 .calendar-readonly-tag{font-size:11px;color:var(--muted);white-space:nowrap}
 .calendar-upcoming-item .calendar-event-actions{margin-left:auto}
 @media(max-width:640px){.calendar-sources-heading,.calendar-file-import{align-items:flex-start;flex-direction:column}.calendar-preview-list{grid-template-columns:1fr}.calendar-source-management>div{align-items:flex-start;flex-direction:column}.calendar-upcoming-item .calendar-event-actions{margin-left:0}}
+
+
+/* LEON voice controls */
+.voice-mic-button{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
+.voice-mic-button:hover,.voice-mic-button.listening{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.voice-feedback{margin:8px 0 0;color:var(--muted);font-size:12px}.voice-feedback.voice-live{color:var(--accent)}
+.leon-speech-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.leon-speech-actions button,.voice-settings-row button{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+.voice-settings-row{display:flex;align-items:center;gap:7px;justify-content:flex-end;margin-top:9px;color:var(--muted);font-size:11px}
+.voice-settings-row select{max-width:220px;padding:6px 8px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:7px;background:var(--panel,rgba(0,0,0,.15));color:inherit;font:inherit}
+.voice-settings-row button{padding:6px}
+@media(max-width:600px){.voice-settings-row{justify-content:flex-start;flex-wrap:wrap}.voice-settings-row select{max-width:160px}}
