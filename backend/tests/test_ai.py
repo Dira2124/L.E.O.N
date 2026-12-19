@@ -45,7 +45,7 @@ class AIEndpointTests(unittest.TestCase):
         self.assertNotIn("api_key", response.json())
 
     def test_chat_reports_missing_key_as_service_unavailable(self):
-        with patch.dict(os.environ, {"GOOGLE_API_KEY": ""}):
+        with patch.dict(os.environ, {"GOOGLE_API_KEY": ""}), patch("app.main.get_academic_context", return_value="No academic records"):
             response = self.client.post("/api/ai/chat", json={"message": "Help me focus"})
 
         self.assertEqual(response.status_code, 503)
