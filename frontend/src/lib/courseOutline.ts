@@ -25,7 +25,10 @@ export type CourseOutlineDraft = {
   uncertainties: string[]
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000').replace(/\\/+$/, '')
+let apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000'
+while (apiBaseUrl.endsWith('/')) {
+  apiBaseUrl = apiBaseUrl.slice(0, -1)
+}
 
 export async function extractCourseOutline(file: File, accessToken: string): Promise<CourseOutlineDraft> {
   const body = new FormData()
