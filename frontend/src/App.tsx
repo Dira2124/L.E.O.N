@@ -1,9 +1,8 @@
 import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Activity, ArrowRight, Bell, CalendarDays, Check, ChevronRight,
-  CircleHelp, Clock3, Command, GraduationCap, LayoutDashboard,
+  Activity, ArrowRight, CalendarDays, Check, Clock3, Command,
   ListTodo, LoaderCircle, LogOut, Menu, Moon, Plus, RotateCcw, Send,
-  Settings, Sparkles, Sun, X, StickyNote, Folder, Globe2
+  Settings, Sparkles, Sun, X
 } from 'lucide-react'
 import { AuthScreen } from './auth/AuthScreen'
 import { useAuth } from './auth/AuthContext'
@@ -14,7 +13,7 @@ import { AcademicWorkspace } from './components/AcademicWorkspace'
 import { DashboardFocus } from './components/DashboardFocus'
 import './academic.css'
 
-type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Notes' | 'Files' | 'Browser' | 'Courses'
+type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses'
 type Theme = 'system' | 'light' | 'dark'
 type ChatMessage = LeonChatTurn & {
   id: string
@@ -166,9 +165,7 @@ function App() {
     { label: 'Overview', icon: Sparkles },
     { label: 'Calendar', icon: CalendarDays },
     { label: 'My tasks', icon: ListTodo },
-    { label: 'Notes', icon: StickyNote },
-    { label: 'Files', icon: Folder },
-    { label: 'Browser', icon: Globe2 },
+    { label: 'Courses', icon: GraduationCap },
   ]
 
   if (loading) {
@@ -228,16 +225,15 @@ function App() {
         <div className={`content ${active === 'Overview' ? 'desktop-home-content' : ''}`}>
           {active === 'Overview' && (
             <>
-              <section className="welcome-row">
-                <div><div className="eyebrow">{today.toUpperCase()} <span className="eyebrow-divider">/</span> YOUR ACADEMIC SPACE</div><h1>Clarity for what comes next.</h1></div>
-                <div className="date-chip"><CalendarDays size={15}/>{today}</div>
+              <section className="welcome-row dashboard-welcome">
+                <div><div className="eyebrow">YOUR ACADEMIC SPACE</div><h1>Clarity for what comes next.</h1></div>
               </section>
 
               <section className={`command-stage leon-stage ${chat.length > 0 ? 'has-conversation' : ''}`} aria-labelledby="leon-heading">
                 <div className="command-copy">
                   <div className="assistant-label"><span className="status-pulse"/> LEON <span className="label-divider">/</span> YOUR ACADEMIC INTELLIGENCE</div>
-                  <div className="leon-heading-row">
-                    <div><h2 id="leon-heading">I’m LEON.<br/><em>Let’s think clearly.</em></h2>
+                  <div className={`leon-heading-row ${chat.length > 0 ? 'intro-dismissed' : ''}`}>
+                    <div className="leon-first-welcome"><h2 id="leon-heading">I’m LEON.<br/><em>Let’s think clearly.</em></h2>
                       <p>I’m here to help you reason through what’s next. Tell me what’s on your mind.</p></div>
                     <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
                   </div>
@@ -307,9 +303,6 @@ function App() {
           {active === 'My tasks' && <AcademicWorkspace key={active} initialTab={active} />}
 
           {active === 'Calendar' && user && <CalendarPage userId={user.id} />}
-          {active === 'Notes' && <section className="page-section"><div className="eyebrow">YOUR KNOWLEDGE SPACE</div><h1>Notes</h1><p className="muted">A quiet place for ideas, lecture notes, and things worth remembering.</p><div className="empty-panel"><StickyNote size={26}/><h2>Your notes space is ready to take shape.</h2><p>Note creation and organization will be connected in a later milestone.</p></div></section>}
-          {active === 'Files' && <section className="page-section"><div className="eyebrow">YOUR PERSONAL LIBRARY</div><h1>Files</h1><p className="muted">Keep course materials and important documents within reach.</p><div className="empty-panel"><Folder size={26}/><h2>Your library is waiting.</h2><p>File upload and organization will be added in a later milestone.</p></div></section>}
-          {active === 'Browser' && <section className="page-section"><div className="eyebrow">YOUR RESEARCH SPACE</div><h1>Browser</h1><p className="muted">A focused space for research and the resources you use.</p><div className="empty-panel"><Globe2 size={26}/><h2>Research tools are coming next.</h2><p>LEON will provide a dedicated place for your academic research workflow.</p></div></section>}
           {active === 'Courses' && <AcademicWorkspace key={active} initialTab={active} />}
         </div>
       </main>
