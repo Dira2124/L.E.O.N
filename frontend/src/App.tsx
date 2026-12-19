@@ -75,6 +75,8 @@ function App() {
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([])
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const dictationBaseRef = useRef('')
+  const speechQueueRef = useRef<string[]>([])
+  const speechVoiceRef = useRef<SpeechSynthesisVoice | undefined>(undefined)
   const [introVisible, setIntroVisible] = useState(() => !sessionStorage.getItem('leon-intro-seen-v3'))
   const finishIntro = useCallback(() => { sessionStorage.setItem('leon-intro-seen-v3', '1'); setIntroVisible(false) }, [])
   const [chatError, setChatError] = useState<LeonApiError | null>(null)
@@ -281,18 +283,50 @@ function App() {
     }
   }
 
+  function speakNextChunk() {
+    const next = speechQueueRef.current.shift()
+    if (!next) {
+      setSpeechPaused(false)
+      return
+    }
+    const utterance = new SpeechSynthesisUtterance(next)
+    if (speechVoiceRef.current) utterance.voice = speechVoiceRef.current
+    utterance.rate = 0.94
+    utterance.pitch = 1
+    utterance.onend = () => speakNextChunk()
+    utterance.onerror = () => {
+      speechQueueRef.current = []
+      setSpeechPaused(false)
+      setVoiceError('The selected voice stopped unexpectedly. Try another installed voice.')
+    }
+    window.speechSynthesis.speak(utterance)
+  }
+
   function speakReply(text: string) {
     if (!('speechSynthesis' in window)) {
       setVoiceError('Text-to-speech is not supported in this browser.')
       return
     }
     window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(text)
+    setVoiceError('')
     const selected = availableVoices.find(voice => voice.name === voiceName)
-    if (selected) utterance.voice = selected
-    utterance.onend = () => setSpeechPaused(false)
-    window.speechSynthesis.speak(utterance)
+    speechVoiceRef.current = selected
+    const cleanText = text.replace(/\\s+/g, ' ').trim()
+    const sentences = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [cleanText]
+    const chunks: string[] = []
+    for (const sentence of sentences) {
+      let remaining = sentence.trim()
+      while (remaining.length > 220) {
+        let splitAt = remaining.lastIndexOf(' ', 220)
+        if (splitAt < 100) splitAt = 220
+        chunks.push(remaining.slice(0, splitAt).trim())
+        remaining = remaining.slice(splitAt).trim()
+      }
+      if (remaining) chunks.push(remaining)
+    }
+    speechQueueRef.current = chunks
     setSpeechPaused(false)
+    speakNextChunk()
   }
 
   function toggleSpeechPause() {
@@ -306,6 +340,7 @@ function App() {
   }
 
   function stopSpeech() {
+    speechQueueRef.current = []
     window.speechSynthesis.cancel()
     setSpeechPaused(false)
   }
