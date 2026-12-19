@@ -107,7 +107,7 @@ export function CalendarPage({userId,accessToken}:{userId:string;accessToken:str
   const todayKey=key(new Date())
   const upcomingItems=items.filter(e=>(e.start_date??eventDay(e))>=todayKey).sort((a,b)=>(a.starts_at||a.start_date||'').localeCompare(b.starts_at||b.start_date||'')).slice(0,8)
   const priorityLabel=(e:EventRow)=>e.event_type==='fixed_commitment'?'High priority':e.event_type==='optional_commitment'?'Low priority':'Flexible'
-  const heading=mode==='month'?focus.toLocaleDateString(undefined,{month:'long',year:'numeric'}):mode==='day'?focus.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}):dates[0].toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+dates[6].toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
+  const heading=mode==='month'?focus.toLocaleDateString(undefined,{month:'long',year:'numeric'}):mode==='day'?focus.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}):dates[0].toLocaleDateString(undefined,{month:'short',day:'numeric'})+' to '+dates[6].toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
   const shift=(n:number)=>setFocus(d=>mode==='month'?new Date(d.getFullYear(),d.getMonth()+n,1):day(d,n*(mode==='week'?7:1)))
   const googleCount=items.filter(e=>e.source_system==='google_calendar').length
   const icsCount=items.filter(e=>e.source_system==='ics_upload').length
