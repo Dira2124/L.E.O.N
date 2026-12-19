@@ -3,14 +3,17 @@ import {
   Activity, ArrowRight, Bell, CalendarDays, Check, ChevronRight,
   CircleHelp, Clock3, Command, GraduationCap, LayoutDashboard,
   ListTodo, LoaderCircle, LogOut, Menu, Moon, Plus, RotateCcw, Send,
-  Settings, Sparkles, Sun, X
+  Settings, Sparkles, Sun, X, StickyNote, Folder, Globe2
 } from 'lucide-react'
 import { AuthScreen } from './auth/AuthScreen'
 import { useAuth } from './auth/AuthContext'
 import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
+import { CalendarPage } from './components/calendar/CalendarPage'
+import { AcademicWorkspace } from './components/AcademicWorkspace'
+import './academic.css'
 
-type NavItem = 'Overview' | 'My tasks' | 'Calendar' | 'Courses'
+type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Notes' | 'Files' | 'Browser' | 'Courses'
 type Theme = 'system' | 'light' | 'dark'
 type ChatMessage = LeonChatTurn & {
   id: string
@@ -42,6 +45,8 @@ function App() {
   const finishIntro = useCallback(() => { sessionStorage.setItem('leon-intro-seen', '1'); setIntroVisible(false) }, [])
   const [chatError, setChatError] = useState<LeonApiError | null>(null)
   const [mobileNav, setMobileNav] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [clockNow, setClockNow] = useState(() => new Date())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -54,6 +59,11 @@ function App() {
     const savedAccent = localStorage.getItem('leon-accent')
     return savedAccent && /^#[\da-f]{6}$/i.test(savedAccent) ? savedAccent : accents[0].value
   })
+
+  useEffect(() => {
+    const clock = window.setInterval(() => setClockNow(new Date()), 30_000)
+    return () => window.clearInterval(clock)
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -152,10 +162,12 @@ function App() {
   }
 
   const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
-    { label: 'Overview', icon: LayoutDashboard },
-    { label: 'My tasks', icon: ListTodo },
+    { label: 'Overview', icon: Sparkles },
     { label: 'Calendar', icon: CalendarDays },
-    { label: 'Courses', icon: GraduationCap },
+    { label: 'My tasks', icon: ListTodo },
+    { label: 'Notes', icon: StickyNote },
+    { label: 'Files', icon: Folder },
+    { label: 'Browser', icon: Globe2 },
   ]
 
   if (loading) {
@@ -177,9 +189,10 @@ function App() {
         <nav aria-label="Main navigation">
           {nav.map(({ label, icon: Icon }) => (
             <button key={label} className={`nav-item ${active === label ? 'active' : ''}`} onClick={() => { setActive(label); setMobileNav(false) }} aria-current={active === label ? 'page' : undefined}>
-              <Icon size={17}/><span>{label}</span>
+              <Icon size={19}/><span>{label === 'Overview' ? 'LEON' : label === 'My tasks' ? 'Tasks' : label}</span>
             </button>
           ))}
+          <button className="nav-item dock-settings" onClick={() => setSettingsOpen(true)} aria-label="Open settings"><Settings size={19}/><span>Settings</span></button>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-note"><Sparkles size={15}/><p>Think clearly.<br/><strong>Move with intention.</strong></p></div>
@@ -193,21 +206,25 @@ function App() {
       {mobileNav && <button className="mobile-scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation"/>}
 
       <main className="main-area">
-        <header className="topbar">
-          <div className="topbar-left">
-            <button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={19}/></button>
-            <span className="breadcrumb">LEON /</span><strong>{active}</strong>
+        <header className="topbar desktop-topbar">
+          <div className="topbar-left desktop-menu-wrap">
+            <button className="desktop-menu-button" onClick={() => setMenuOpen(open => !open)} aria-label="Toggle desktop menu" aria-expanded={menuOpen}><Menu size={19}/></button>
+            <div className="desktop-location"><span>04</span><strong>{active === 'Overview' ? 'DESKTOP HOME' : active.toUpperCase()}</strong></div>
+            {menuOpen && <div className="desktop-menu-panel" role="menu">
+              <div className="desktop-menu-heading">LEON WORKSPACE</div>
+              <button role="menuitem" onClick={() => { setActive('Courses'); setMenuOpen(false) }}><GraduationCap size={16}/> Courses</button>
+              <button role="menuitem" onClick={() => { setSettingsOpen(true); setMenuOpen(false) }}><Settings size={16}/> Settings</button>
+              <button role="menuitem" onClick={() => { setMenuOpen(false); void handleSignOut() }}><LogOut size={16}/> Sign out</button>
+              {logoutError && <p className="logout-error" role="alert">{logoutError}</p>}
+            </div>}
           </div>
-          <div className="topbar-right">
-            {active !== 'Overview' && <div className="topbar-presence" aria-label="LEON is present"><span className="mini-presence-core"/><span>LEON PRESENT</span></div>}
-            <span className="connection"><span/> SYSTEM READY</span>
-            <button className="icon-button" aria-label="Notifications"><Bell size={17}/></button>
-            <button className="icon-button appearance-button" onClick={() => setSettingsOpen(true)} aria-label="Open appearance settings"><Settings size={17}/></button>
-            <div className="avatar small-avatar">S</div>
+          <div className="desktop-clock" aria-label="Current local date and time">
+            <span>{new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }).format(clockNow).toUpperCase()}</span>
+            <strong>{new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit' }).format(clockNow)}</strong>
           </div>
         </header>
 
-        <div className="content">
+        <div className={`content ${active === 'Overview' ? 'desktop-home-content' : ''}`}>
           {active === 'Overview' && (
             <>
               <section className="welcome-row">
@@ -215,7 +232,7 @@ function App() {
                 <div className="date-chip"><CalendarDays size={15}/>{today}</div>
               </section>
 
-              <section className="command-stage leon-stage" aria-labelledby="leon-heading">
+              <section className={`command-stage leon-stage ${chat.length > 0 ? 'has-conversation' : ''}`} aria-labelledby="leon-heading">
                 <div className="command-copy">
                   <div className="assistant-label"><span className="status-pulse"/> LEON <span className="label-divider">/</span> YOUR ACADEMIC INTELLIGENCE</div>
                   <div className="leon-heading-row">
@@ -246,15 +263,14 @@ function App() {
                   <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>YOUR ACADEMIC DATA IS NOT CONNECTED YET</span></div>
                 </div>
                 <div
-                  className={`assistant-visual ${thinking ? 'is-thinking' : responding ? 'is-responding' : 'is-idle'}`}
+                  className={`leon-presence ${thinking ? 'is-thinking' : responding ? 'is-responding' : 'is-idle'}`}
                   data-state={thinking ? 'thinking' : responding ? 'responding' : 'idle'}
-                  aria-hidden="true"
+                  aria-label={thinking ? 'LEON is thinking' : responding ? 'LEON has responded' : 'LEON is ready'}
+                  role="img"
                 >
-                  <div className="celestial-haze"/>
-                  <img className="celestial-portrait" src="/leon/opening-screen.svg" alt="" />
-                  <div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/>
-                  <div className="particle-field"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
-                  <div className="visual-caption"><span>LEON</span><small>{thinking ? 'PROCESSING' : responding ? 'RESPONDING' : 'PRESENT'}</small></div>
+                  <span className="leon-galaxy-core"/>
+                  <span className="leon-galaxy-ring"/>
+                  <span className="leon-galaxy-spark"/>
                 </div>
               </section>
 
@@ -296,18 +312,13 @@ function App() {
             </>
           )}
 
-          {active === 'My tasks' && (
-            <section className="page-section">
-              <div className="eyebrow">STAY ON TOP OF YOUR WORK</div><h1>My tasks</h1><p className="muted">A simple starting point for your academic workload.</p>
-              <div className="panel task-page-panel">
-                {tasks.map(task => <div className={`task-row ${task.done ? 'task-done' : ''}`} key={task.id}><button className={`task-check ${task.done ? 'checked' : ''}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}>{task.done && <Check size={12}/>}</button><div className="task-main"><strong>{task.title}</strong><small>{task.course} · Due {task.due}</small></div><span className={`priority ${task.priority.toLowerCase()}`}>{task.priority}</span></div>)}
-                <p className="muted small-note">Sample tasks only. Persistent task creation will be connected to the database in a later milestone.</p>
-              </div>
-            </section>
-          )}
+          {active === 'My tasks' && <AcademicWorkspace key={active} initialTab={active} />}
 
-          {active === 'Calendar' && <section className="page-section"><div className="eyebrow">YOUR TIME, IN CONTEXT</div><h1>Calendar</h1><p className="muted">Your academic and university commitments will come together here.</p><div className="empty-panel"><CalendarDays size={26}/><h2>Your calendar is not connected yet.</h2><p>Calendar integrations are planned for a later milestone.</p></div></section>}
-          {active === 'Courses' && <section className="page-section"><div className="eyebrow">YOUR ACADEMIC CONTEXT</div><h1>Courses</h1><p className="muted">LEON will organize information from your university courses here.</p><div className="empty-panel"><GraduationCap size={26}/><h2>No courses connected.</h2><p>Course connections will be added after the core account and data foundations.</p></div></section>}
+          {active === 'Calendar' && user && <CalendarPage userId={user.id} />}
+          {active === 'Notes' && <section className="page-section"><div className="eyebrow">YOUR KNOWLEDGE SPACE</div><h1>Notes</h1><p className="muted">A quiet place for ideas, lecture notes, and things worth remembering.</p><div className="empty-panel"><StickyNote size={26}/><h2>Your notes space is ready to take shape.</h2><p>Note creation and organization will be connected in a later milestone.</p></div></section>}
+          {active === 'Files' && <section className="page-section"><div className="eyebrow">YOUR PERSONAL LIBRARY</div><h1>Files</h1><p className="muted">Keep course materials and important documents within reach.</p><div className="empty-panel"><Folder size={26}/><h2>Your library is waiting.</h2><p>File upload and organization will be added in a later milestone.</p></div></section>}
+          {active === 'Browser' && <section className="page-section"><div className="eyebrow">YOUR RESEARCH SPACE</div><h1>Browser</h1><p className="muted">A focused space for research and the resources you use.</p><div className="empty-panel"><Globe2 size={26}/><h2>Research tools are coming next.</h2><p>LEON will provide a dedicated place for your academic research workflow.</p></div></section>}
+          {active === 'Courses' && <AcademicWorkspace key={active} initialTab={active} />}
         </div>
       </main>
 
