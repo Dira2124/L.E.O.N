@@ -10,6 +10,7 @@ import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
+import { getSupabaseClient } from './lib/supabase'
 import './academic.css'
 
 type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses'
@@ -19,11 +20,15 @@ type ChatMessage = LeonChatTurn & {
   state: 'sending' | 'sent' | 'failed'
 }
 
-const initialTasks = [
-  { id: 1, title: 'Review lecture notes', course: 'ENVS 178', due: 'Today', priority: 'High', done: false },
-  { id: 2, title: 'Work on programming assignment', course: 'CS 135', due: 'Tomorrow', priority: 'High', done: false },
-  { id: 3, title: 'Read assigned chapter', course: 'ENVS 195', due: 'Friday', priority: 'Normal', done: false },
-]
+type OverviewTask = {
+  id: string
+  title: string
+  course_id: string | null
+  due_on: string | null
+  priority: string
+  status: string
+  courseLabel: string
+}
 
 const accents = [
   { name: 'Ion', value: '#75d9ce' },
@@ -35,7 +40,9 @@ const accents = [
 function App() {
   const { user, session, loading, signOut } = useAuth()
   const [active, setActive] = useState<NavItem>('Overview')
-  const [tasks, setTasks] = useState(initialTasks)
+  const [tasks, setTasks] = useState<OverviewTask[]>([])
+  const [tasksLoading, setTasksLoading] = useState(true)
+  const [tasksError, setTasksError] = useState('')
   const [message, setMessage] = useState('')
   const [chat, setChat] = useState<ChatMessage[]>([])
   const [thinking, setThinking] = useState(false)
@@ -80,8 +87,65 @@ function App() {
     return () => window.clearTimeout(timeout)
   }, [responding])
 
-  function toggleTask(id: number) {
-    setTasks(current => current.map(task => task.id === id ? { ...task, done: !task.done } : task))
+  const loadOverviewTasks = useCallback(async () => {
+    setTasksLoading(true)
+    setTasksError('')
+    try {
+      const db = getSupabaseClient()
+      const [taskResult, courseResult] = await Promise.all([
+        db.from('tasks').select('id,title,course_id,due_on,priority,status').order('due_on', { ascending: true, nullsFirst: false }).limit(12),
+        db.from('courses').select('id,course_code,title'),
+      ])
+      if (taskResult.error) throw taskResult.error
+      if (courseResult.error) throw courseResult.error
+      const courseLabels = new Map((courseResult.data ?? []).map(course => [
+        course.id,
+        [course.course_code, course.title].filter(Boolean).join(' · '),
+      ]))
+      const rows = (taskResult.data ?? []).map(task => ({
+        ...task,
+        courseLabel: task.course_id ? courseLabels.get(task.course_id) ?? 'Course unavailable' : 'No course linked',
+      }))
+      rows.sort((a, b) => {
+        const aDone = a.status === 'completed'
+        const bDone = b.status === 'completed'
+        if (aDone !== bDone) return aDone ? 1 : -1
+        return (a.due_on ?? '9999-12-31').localeCompare(b.due_on ?? '9999-12-31')
+      })
+      setTasks(rows)
+    } catch (error) {
+      setTasksError(error instanceof Error ? error.message : 'Could not load your tasks.')
+    } finally {
+      setTasksLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (user && active === 'Overview') void loadOverviewTasks()
+  }, [user, active, loadOverviewTasks])
+
+  async function toggleTask(task: OverviewTask) {
+    const nextStatus = task.status === 'completed' ? 'open' : 'completed'
+    setTasksError('')
+    try {
+      const { error } = await getSupabaseClient().from('tasks').update({ status: nextStatus }).eq('id', task.id)
+      if (error) throw error
+      await loadOverviewTasks()
+    } catch (error) {
+      setTasksError(error instanceof Error ? error.message : 'Could not update this task.')
+    }
+  }
+
+  function formatTaskDue(value: string | null) {
+    if (!value) return 'No due date'
+    const date = new Date(value + 'T12:00:00')
+    const today = new Date()
+    const tomorrow = new Date()
+    tomorrow.setDate(today.getDate() + 1)
+    const day = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+    if (day(date) === day(today)) return 'Today'
+    if (day(date) === day(tomorrow)) return 'Tomorrow'
+    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date)
   }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
@@ -262,12 +326,15 @@ function App() {
                 </div>
                 <div className="workload-layout">
                   <div className="task-stream">
+                    {tasksLoading && <p className="muted small-note">Loading your tasks…</p>}
+                    {!tasksLoading && tasksError && <p className="academic-error" role="alert">{tasksError}</p>}
+                    {!tasksLoading && !tasksError && tasks.length === 0 && <p className="muted small-note">No tasks yet. Add your first task to start building your academic plan.</p>}
                     {tasks.map((task, index) => (
-                      <div className={`task-row ${task.done ? 'task-done' : ''}`} key={task.id}>
+                      <div className={`task-row ${task.status === 'completed' ? 'task-done' : ''}`} key={task.id}>
                         <span className="task-index">0{index + 1}</span>
-                        <button className={`task-check ${task.done ? 'checked' : ''}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}>{task.done && <Check size={12}/>}</button>
-                        <div className="task-main"><strong>{task.title}</strong><small>{task.course}</small></div>
-                        <span className={`task-due ${task.due === 'Today' ? 'due-now' : ''}`}><Clock3 size={12}/>{task.due}</span>
+                        <button className={`task-check ${task.status === 'completed' ? 'checked' : ''}`} onClick={() => void toggleTask(task)} aria-label={task.status === 'completed' ? 'Mark incomplete' : 'Mark complete'}>{task.status === 'completed' && <Check size={12}/>}</button>
+                        <div className="task-main"><strong>{task.title}</strong><small>{task.courseLabel}</small></div>
+                        <span className={`task-due ${formatTaskDue(task.due_on) === 'Today' ? 'due-now' : ''}`}><Clock3 size={12}/>{formatTaskDue(task.due_on)}</span>
                         <span className={`priority ${task.priority.toLowerCase()}`}>{task.priority}</span>
                       </div>
                     ))}
