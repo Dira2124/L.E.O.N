@@ -258,7 +258,7 @@ def _class_plan_readings(tables: list[list[list[str]]], year: int | None) -> lis
             # Each reading line normally aligns with the same-index date/content line.
             # A single merged reading cell applies to the first scheduled class in that row.
             for index, raw_reading in enumerate(reading_lines):
-                if not raw_reading or not re.search(r"\\d", raw_reading):
+                if not raw_reading or not re.search(r"\d", raw_reading):
                     continue
                 content_index = index
                 if len(reading_lines) == 1 and len(content_lines) > 1:
@@ -270,8 +270,8 @@ def _class_plan_readings(tables: list[list[list[str]]], year: int | None) -> lis
                 topic = content_lines[min(content_index, len(content_lines) - 1)] if content_lines else "Course reading"
                 if re.search(r"reading week|test|midterm|final exam|^video:", topic, re.I):
                     continue
-                topic = re.sub(r"^\\s*\\d+\\s*:\\s*", "", topic).strip()
-                pages = re.sub(r"\\s+", " ", raw_reading).strip(" ;,")
+                topic = re.sub(r"^\s*\d+\s*:\s*", "", topic).strip()
+                pages = re.sub(r"\s+", " ", raw_reading).strip(" ;,")
                 readings.append({
                     "title": f"Read pages {pages}" + (f" — {topic}" if topic else ""),
                     "description": f"Assigned reading for {topic}. Textbook: Geosystems: An Introduction to Physical Geography. Pages {pages}.",
@@ -302,7 +302,11 @@ def extract_course_outline(filename: str, data: bytes) -> dict[str, Any]:
     if schedule_instructor:
         course["instructor"] = schedule_instructor
     assignments, exams, readings = _assessment_and_reading_tables(tables, year)
-    # The textbook table identifies the source; the class plan supplies the actual dated page assignments.\n    scheduled_readings = _class_plan_readings(tables, year)\n    if scheduled_readings:\n        readings = scheduled_readings\n    uncertainties: list[str] = []
+    # The textbook table identifies the source; the class plan supplies dated reading assignments.
+    scheduled_readings = _class_plan_readings(tables, year)
+    if scheduled_readings:
+        readings = scheduled_readings
+    uncertainties: list[str] = []
     if not tables:
         uncertainties.append("No structured tables were detected. This outline may need manual review.")
     if not meetings:
