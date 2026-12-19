@@ -685,3 +685,11 @@ body{background:#070d18}
 .auth-footnote{margin:22px 0 0;text-align:center;color:#77879c;font:10px Inter,Arial,sans-serif}
 @keyframes auth-orbit{to{transform:rotate(360deg)}}@keyframes auth-breathe{0%,100%{transform:scale(.96);filter:brightness(.9)}50%{transform:scale(1.04);filter:brightness(1.12)}}
 @media(max-width:560px){.auth-shell{padding:16px}.auth-card{padding:26px 22px}.auth-orbit{margin:25px auto 18px;width:82px;height:82px}}
+
+
+/* Supplied cinematic sequence: the source video carries the full visual story. */
+.leon-cinematic-video-shell{background:#03050b;animation:leon-cinema-in .9s ease both}
+.leon-cinematic-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#03050b}
+.leon-cinematic-video-shell .intro-skip{z-index:5;position:absolute;right:26px;bottom:24px;border:1px solid rgba(220,210,190,.38);border-radius:999px;background:rgba(4,8,16,.34);color:rgba(245,243,238,.78);padding:8px 13px;font:500 9px Inter,Arial,sans-serif;letter-spacing:.2em;backdrop-filter:blur(8px)}
+.leon-cinematic-video-shell .intro-skip:hover{background:rgba(4,8,16,.72);color:#fff;border-color:rgba(220,210,190,.72)}
+@media(prefers-reduced-motion:reduce){.leon-cinematic-video-shell{animation:none}}
