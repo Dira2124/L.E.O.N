@@ -693,3 +693,48 @@ body{background:#070d18}
 .leon-cinematic-video-shell .intro-skip{z-index:5;position:absolute;right:26px;bottom:24px;border:1px solid rgba(220,210,190,.38);border-radius:999px;background:rgba(4,8,16,.34);color:rgba(245,243,238,.78);padding:8px 13px;font:500 9px Inter,Arial,sans-serif;letter-spacing:.2em;backdrop-filter:blur(8px)}
 .leon-cinematic-video-shell .intro-skip:hover{background:rgba(4,8,16,.72);color:#fff;border-color:rgba(220,210,190,.72)}
 @media(prefers-reduced-motion:reduce){.leon-cinematic-video-shell{animation:none}}
+
+
+/* Focused dashboard and calendar refinement */
+.desktop-home-content>.welcome-row{display:none!important}
+.desktop-home-content>.leon-stage{min-height:0!important;max-height:none;padding:clamp(18px,2vw,28px)!important;gap:clamp(14px,2vw,24px)!important}
+.desktop-home-content .leon-heading-row{min-height:0;margin:12px 0 6px}
+.desktop-home-content .leon-heading-row .leon-first-welcome{display:block;overflow:hidden;max-height:180px;opacity:1;transition:max-height .45s ease,opacity .35s ease,margin .4s ease}
+.desktop-home-content .leon-heading-row.intro-dismissed .leon-first-welcome{max-height:0;opacity:0;margin:0;pointer-events:none}
+.desktop-home-content .leon-heading-row h2{font-size:clamp(28px,3.2vw,42px)!important;margin:0 0 6px}
+.desktop-home-content .leon-heading-row p{margin:0;font-size:12px}
+.desktop-home-content .leon-transcript{min-height:120px!important;max-height:260px!important}
+.desktop-home-content .leon-stage .command-copy{min-height:0}
+.desktop-home-content .dashboard-focus{gap:12px;padding:16px}
+.desktop-home-content .focus-task{padding:11px 0;grid-template-columns:28px minmax(0,1fr) auto}
+.desktop-home-content .focus-task strong{font-size:12px}
+.desktop-home-content .focus-priority{padding:4px 7px;border-radius:5px;background:rgba(201,169,106,.09);font-size:9px}
+.desktop-home-content .focus-priority.high,.desktop-home-content .focus-priority.urgent{background:rgba(228,139,119,.12);color:#f0a38f}
+.app-shell .sidebar{position:sticky;top:12px;height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.app-shell .sidebar nav{flex:0 0 auto}
+.app-shell .sidebar-bottom{margin-top:auto}
+.desktop-menu-wrap .desktop-menu-button{display:none}
+.desktop-menu-wrap .desktop-menu-panel{display:none!important}
+.desktop-topbar{min-height:58px}
+.desktop-home-content{padding-top:12px!important}
+.calendar-page{display:flex;flex-direction:column}
+.calendar-heading{margin-bottom:14px}
+.calendar-toolbar{margin-bottom:14px}
+.calendar-upcoming{order:0;margin:0 0 20px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.calendar-upcoming-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.calendar-upcoming-heading h2{margin:4px 0 0;font:500 25px 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+.calendar-upcoming-heading>span{color:var(--muted);font:10px 'DM Mono',monospace}
+.calendar-upcoming-list{display:grid;gap:7px}
+.calendar-upcoming-item{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid #c9a96a;border-radius:10px;background:var(--surface-raised)}
+.calendar-upcoming-item.priority-high{border-left-color:#d47b67}
+.calendar-upcoming-item.priority-low{border-left-color:#8ba9a0}
+.calendar-upcoming-date{display:grid;justify-items:center;gap:1px;color:var(--ink)}
+.calendar-upcoming-date strong{font:600 19px 'DM Sans',sans-serif}
+.calendar-upcoming-date small{font:9px 'DM Mono',monospace;color:var(--muted);text-transform:uppercase}
+.calendar-upcoming-copy{min-width:0;display:grid;gap:4px}
+.calendar-upcoming-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font:600 12px 'DM Sans',sans-serif}
+.calendar-upcoming-copy small{color:var(--muted);font:10px 'DM Sans',sans-serif}
+.calendar-priority-tag{font:9px 'DM Mono',monospace;color:var(--muted);white-space:nowrap}
+.calendar-upcoming-item.priority-high .calendar-priority-tag{color:#d47b67}
+.calendar-upcoming-item>button{border:0;background:transparent;color:var(--accent);font-size:10px}
+@media(max-width:760px){.calendar-upcoming-item{grid-template-columns:40px minmax(0,1fr) auto}.calendar-priority-tag{display:none}.desktop-home-content>.leon-stage{padding:16px!important}}
