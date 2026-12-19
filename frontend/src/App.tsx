@@ -11,7 +11,6 @@ import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
 import { DashboardFocus } from './components/DashboardFocus'
-import { GoogleCalendarSettings } from './components/GoogleCalendarSettings'
 import { getSupabaseClient } from './lib/supabase'
 import './academic.css'
 
@@ -350,7 +349,7 @@ function App() {
 
           {active === 'My tasks' && <AcademicWorkspace key={active} initialTab={active} />}
 
-          {active === 'Calendar' && user && <CalendarPage userId={user.id} />}
+          {active === 'Calendar' && user && <CalendarPage userId={user.id} accessToken={session?.access_token ?? ''} />}
           {active === 'Courses' && <AcademicWorkspace key={active} initialTab={active} />}
         </div>
       </main>
@@ -366,7 +365,6 @@ function App() {
               {accents.map(color => <button key={color.value} className={`accent-swatch ${accent.toLowerCase() === color.value ? 'selected' : ''}`} style={{ '--swatch': color.value } as CSSProperties} onClick={() => setAccent(color.value)} aria-label={`${color.name} accent`} aria-pressed={accent.toLowerCase() === color.value}/>)}
               <label className="custom-accent" title="Choose a custom accent color"><input type="color" value={accent} onChange={event => setAccent(event.target.value)} aria-label="Choose custom accent color"/><span>Custom</span></label>
             </div></div>
-            {session?.access_token && <GoogleCalendarSettings accessToken={session.access_token} />}
             <div className="settings-group"><span className="settings-label">LEON INTRODUCTION</span><button className="theme-option" onClick={() => { setSettingsOpen(false); sessionStorage.removeItem('leon-intro-seen'); setIntroVisible(true) }}><Sparkles size={16}/> Replay cinematic introduction</button><p className="settings-footnote">Learning Engine for Organization and Navigation.</p></div>
             <p className="settings-footnote">Your preferences are saved on this device.</p>
           </section>
