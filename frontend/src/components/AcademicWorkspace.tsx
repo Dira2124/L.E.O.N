@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { CalendarDays, Check, GraduationCap, ListTodo, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { getSupabaseClient } from '../lib/supabase'
+import { CourseOutlineImporter } from './CourseOutlineImporter'
 
 type Course = { id: string; course_code: string | null; title: string; section: string | null; instructor: string | null }
 type Task = { id: string; title: string; description: string | null; status: string; priority: string; course_id: string | null; due_on: string | null; created_at: string }
@@ -22,6 +23,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
   const [editing, setEditing] = useState<string | null>(null)
   const [form, setForm] = useState(blank)
   const [showForm, setShowForm] = useState(false)
+  const [showImporter, setShowImporter] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -40,7 +42,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
   }, [])
   useEffect(() => { void load() }, [load])
 
-  function startCreate() { setEditing(null); setForm(blank); setShowForm(true); setError(''); setNotice('') }
+  function startCreate() { setEditing(null); setForm(blank); setShowForm(true); setShowImporter(false); setError(''); setNotice('') }
   function startEdit(item: any) {
     setEditing(item.id); setShowForm(true); setError(''); setNotice('')
     setForm({ ...blank, title: item.title ?? '', description: item.description ?? '', course_id: item.course_id ?? '', priority: item.priority ?? 'normal', due: item.due_at ? item.due_at.slice(0,16) : item.due_on ?? '', starts: item.starts_at ? item.starts_at.slice(0,16) : '', ends: item.ends_at ? item.ends_at.slice(0,16) : '', course_code: item.course_code ?? '', section: item.section ?? '', instructor: item.instructor ?? '' })
@@ -102,8 +104,9 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
   const dateLabel = (item: any) => item.due_at ? new Date(item.due_at).toLocaleString() : item.due_on ? new Date(item.due_on + 'T12:00:00').toLocaleDateString() : item.starts_at ? new Date(item.starts_at).toLocaleString() : item.start_date ?? ''
   return <section className="page-section academic-workspace">
     <div className="eyebrow">YOUR ACADEMIC CONTEXT</div><h1>{title}</h1><p className="muted">Your work, saved to your private LEON workspace.</p>
-    <div className="academic-tabs">{tabItems.map(item => <button key={item.id} className={tab === item.id ? 'selected' : ''} onClick={() => { setTab(item.id); setShowForm(false); setError(''); setNotice('') }}><item.icon size={15}/>{item.label}</button>)}</div>
-    <div className="academic-toolbar"><span>{rows.length} {title.toLowerCase()}</span><button className="academic-add" onClick={startCreate}><Plus size={15}/> Add {tab === 'tasks' ? 'task' : tab === 'assignments' ? 'assignment' : tab === 'calendar' ? 'event' : 'course'}</button></div>
+    <div className="academic-tabs">{tabItems.map(item => <button key={item.id} className={tab === item.id ? 'selected' : ''} onClick={() => { setTab(item.id); setShowForm(false); setShowImporter(false); setError(''); setNotice('') }}><item.icon size={15}/>{item.label}</button>)}</div>
+    <div className="academic-toolbar"><span>{rows.length} {title.toLowerCase()}</span><div className="academic-toolbar-actions">{tab === 'courses' && <button className="academic-add" onClick={() => { setShowImporter(true); setShowForm(false); setError(''); setNotice('') }}><Plus size={15}/> Import outline</button>}<button className="academic-add" onClick={startCreate}><Plus size={15}/> Add {tab === 'tasks' ? 'task' : tab === 'assignments' ? 'assignment' : tab === 'calendar' ? 'event' : 'course'}</button></div></div>
+    {showImporter && <CourseOutlineImporter onClose={() => setShowImporter(false)} onComplete={() => { setShowImporter(false); setNotice('Course outline imported. Your course records have been added.'); void load() }}/ >}
     {error && <p className="academic-error" role="alert">{error}</p>}{notice && <p className="academic-notice" role="status">{notice}</p>}
     {showForm && <form className="academic-form" onSubmit={save}>
       <div className="academic-form-head"><strong>{editing ? 'Edit' : 'New'} {title.slice(0,-1)}</strong><button type="button" onClick={() => setShowForm(false)} aria-label="Close form"><X size={17}/></button></div>
