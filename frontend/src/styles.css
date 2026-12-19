@@ -851,3 +851,33 @@ body{background:#070d18}
 .calendar-sources{animation:calendar-sources-reveal .2s ease-out}
 @keyframes calendar-sources-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.calendar-heading-actions{width:100%}.calendar-heading-actions button{flex:1}.topbar{background:#07101f}}
+
+
+/* Universal page header: opaque and stable while the workspace scrolls. */
+.app-shell .desktop-topbar{
+  position:sticky;
+  top:0;
+  z-index:120;
+  isolation:isolate;
+  min-height:68px;
+  height:68px;
+  padding:0 34px;
+  background:#080d18;
+  background-color:#080d18;
+  border-bottom:1px solid rgba(201,169,106,.2);
+  box-shadow:0 10px 28px rgba(0,0,0,.3);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.app-shell .desktop-topbar::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:#080d18;
+}
+.app-shell .desktop-topbar .desktop-location,
+.app-shell .desktop-topbar .desktop-clock{position:relative;z-index:1}
+@media(max-width:760px){
+  .app-shell .desktop-topbar{min-height:60px;height:60px;padding:0 16px;background:#080d18}
+}
