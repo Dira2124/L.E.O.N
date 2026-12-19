@@ -2,7 +2,7 @@ import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, use
 import {
   ArrowRight, CalendarDays, Check, Clock3, Command,
   ListTodo, LoaderCircle, LogOut, Menu, Moon, Plus, RotateCcw, Send,
-  Settings, Sparkles, Sun, X, GraduationCap, CircleHelp
+  Settings, Sparkles, Sun, X, GraduationCap, CircleHelp, Mic, Volume2, Square, Pause, Play
 } from 'lucide-react'
 import { AuthScreen } from './auth/AuthScreen'
 import { useAuth } from './auth/AuthContext'
@@ -16,6 +16,26 @@ import './academic.css'
 
 type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses'
 type Theme = 'system' | 'light' | 'dark'
+type SpeechRecognitionAlternativeLike = { transcript: string }
+type SpeechRecognitionResultLike = { 0: SpeechRecognitionAlternativeLike; isFinal: boolean }
+type SpeechRecognitionEventLike = { resultIndex: number; results: ArrayLike<SpeechRecognitionResultLike> }
+type SpeechRecognitionLike = {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null
+  onerror: (() => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike
+declare global {
+  interface Window {
+    SpeechRecognition?: SpeechRecognitionConstructor
+    webkitSpeechRecognition?: SpeechRecognitionConstructor
+  }
+}
 type ChatMessage = LeonChatTurn & {
   id: string
   state: 'sending' | 'sent' | 'failed'
@@ -48,6 +68,12 @@ function App() {
   const [chat, setChat] = useState<ChatMessage[]>([])
   const [thinking, setThinking] = useState(false)
   const [responding, setResponding] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [voiceError, setVoiceError] = useState('')
+  const [speechPaused, setSpeechPaused] = useState(false)
+  const [voiceName, setVoiceName] = useState('')
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([])
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const [introVisible, setIntroVisible] = useState(() => !sessionStorage.getItem('leon-intro-seen-v3'))
   const finishIntro = useCallback(() => { sessionStorage.setItem('leon-intro-seen-v3', '1'); setIntroVisible(false) }, [])
   const [chatError, setChatError] = useState<LeonApiError | null>(null)
@@ -65,6 +91,19 @@ function App() {
     const savedAccent = localStorage.getItem('leon-accent')
     return savedAccent && /^#[\da-f]{6}$/i.test(savedAccent) ? savedAccent : accents[0].value
   })
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return
+    const loadVoices = () => setAvailableVoices(window.speechSynthesis.getVoices())
+    loadVoices()
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices)
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices)
+  }, [])
+
+  useEffect(() => () => {
+    recognitionRef.current?.stop()
+    window.speechSynthesis?.cancel()
+  }, [])
 
   useEffect(() => {
     const clock = window.setInterval(() => setClockNow(new Date()), 30_000)
@@ -203,6 +242,74 @@ function App() {
     }
   }
 
+  function toggleDictation() {
+    setVoiceError('')
+    if (listening) {
+      recognitionRef.current?.stop()
+      setListening(false)
+      return
+    }
+    const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition
+    if (!Recognition) {
+      setVoiceError('Speech recognition is not supported in this browser. Try the latest Chrome or Edge.')
+      return
+    }
+    const recognition = new Recognition()
+    recognition.lang = navigator.language || 'en-CA'
+    recognition.continuous = true
+    recognition.interimResults = true
+    recognition.onresult = event => {
+      let transcript = ''
+      for (let i = 0; i < event.results.length; i += 1) transcript += event.results[i][0].transcript
+      setMessage(current => {
+        const existing = current.trim()
+        return existing ? existing + ' ' + transcript : transcript
+      })
+    }
+    recognition.onerror = () => {
+      setListening(false)
+      setVoiceError('Microphone recognition stopped. Check microphone permission and try again.')
+    }
+    recognition.onend = () => setListening(false)
+    recognitionRef.current = recognition
+    try {
+      recognition.start()
+      setListening(true)
+      messageInputRef.current?.focus()
+    } catch {
+      setVoiceError('Could not start the microphone. Please try again.')
+    }
+  }
+
+  function speakReply(text: string) {
+    if (!('speechSynthesis' in window)) {
+      setVoiceError('Text-to-speech is not supported in this browser.')
+      return
+    }
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(text)
+    const selected = availableVoices.find(voice => voice.name === voiceName)
+    if (selected) utterance.voice = selected
+    utterance.onend = () => setSpeechPaused(false)
+    window.speechSynthesis.speak(utterance)
+    setSpeechPaused(false)
+  }
+
+  function toggleSpeechPause() {
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume()
+      setSpeechPaused(false)
+    } else if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause()
+      setSpeechPaused(true)
+    }
+  }
+
+  function stopSpeech() {
+    window.speechSynthesis.cancel()
+    setSpeechPaused(false)
+  }
+
   function startNewConversation() {
     if (thinking) return
     setChat([])
@@ -296,6 +403,9 @@ function App() {
                       <article key={turn.id} className={`chat-turn ${turn.role} ${turn.state}`}>
                         <div className="chat-turn-meta"><span>{turn.role === 'assistant' ? 'LEON' : 'YOU'}</span>{turn.state === 'sending' && <small>Sending…</small>}{turn.state === 'failed' && <small>Not delivered</small>}</div>
                         <p>{turn.content}</p>
+                        {turn.role === 'assistant' && <div className="leon-speech-actions">
+                          <button type="button" onClick={() => speakReply(turn.content)} aria-label="Read response aloud" title="Read aloud"><Volume2 size={14}/> Read aloud</button>
+                        </div>}
                       </article>
                     ))}
                     {thinking && <div className="thinking-state"><span className="thinking-dots"><i/><i/><i/></span><span>LEON is thinking</span></div>}
@@ -308,8 +418,12 @@ function App() {
                   <form className="command-input leon-input" onSubmit={sendMessage}>
                     <Command size={17} aria-hidden="true"/>
                     <input ref={messageInputRef} value={message} onChange={event => setMessage(event.target.value)} placeholder="Ask LEON anything..." aria-label="Message LEON" maxLength={4000} disabled={thinking}/>
+                    <button type="button" className={listening ? 'voice-mic-button listening' : 'voice-mic-button'} onClick={toggleDictation} aria-label={listening ? 'Stop dictation' : 'Start voice input'} title={listening ? 'Stop dictation' : 'Voice input'}>{listening ? <Square size={15}/> : <Mic size={17}/>}</button>
                     <button type="submit" aria-label="Send message" disabled={thinking || !message.trim()}>{thinking ? <LoaderCircle className="thinking-spinner" size={17}/> : <Send size={16}/>}</button>
                   </form>
+                  {voiceError && <p className="voice-feedback" role="status">{voiceError}</p>}
+                  {listening && <p className="voice-feedback voice-live">Listening. Your words will appear in the message field for review.</p>}
+                  {availableVoices.length > 0 && <div className="voice-settings-row"><label htmlFor="leon-voice-select">Reading voice</label><select id="leon-voice-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><button type="button" onClick={toggleSpeechPause} disabled={!window.speechSynthesis?.speaking} aria-label={speechPaused ? 'Resume speech' : 'Pause speech'}>{speechPaused ? <Play size={14}/> : <Pause size={14}/>}</button><button type="button" onClick={stopSpeech} aria-label="Stop speech"><Square size={13}/></button></div>}
                   <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>PRIVATE ACADEMIC READ ACCESS ENABLED</span></div>
                 </div>
                 <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} />
