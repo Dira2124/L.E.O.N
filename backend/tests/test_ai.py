@@ -15,16 +15,17 @@ from app.services.gemini import GeminiProvider, _client_for_key
 class FakeAIProvider:
     model = "gemini-3.5-flash-lite"
 
-    def generate_reply(self, message, history):
+    def generate_reply(self, message, history, academic_context=""):
         self.message = message
         self.history = history
+        self.academic_context = academic_context
         return "Let's make a plan."
 
 
 class AIEndpointTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
-        app.dependency_overrides[get_current_supabase_user] = lambda: {"sub": "test-user"}
+        app.dependency_overrides[get_current_supabase_user] = lambda: {"sub": "test-user", "_access_token": "test-user-token"}
 
     def tearDown(self):
         app.dependency_overrides.pop(get_current_supabase_user, None)
@@ -56,7 +57,7 @@ class AIEndpointTests(unittest.TestCase):
             {"role": "user", "content": "I have two assignments."},
             {"role": "assistant", "content": "What are their due dates?"},
         ]
-        with patch("app.main.get_ai_provider", return_value=provider):
+        with patch("app.main.get_academic_context", return_value="TASKS: Lab report due Friday"), patch("app.main.get_ai_provider", return_value=provider):
             response = self.client.post(
                 "/api/ai/chat",
                 json={"message": "One is due Friday.", "history": history},
@@ -69,6 +70,7 @@ class AIEndpointTests(unittest.TestCase):
         )
         self.assertEqual(provider.message, "One is due Friday.")
         self.assertEqual([turn.role for turn in provider.history], ["user", "assistant"])
+        self.assertEqual(provider.academic_context, "TASKS: Lab report due Friday")
 
     def test_chat_rejects_blank_or_oversized_message(self):
         blank_response = self.client.post("/api/ai/chat", json={"message": "  "})
