@@ -34,7 +34,7 @@ class GeminiProvider:
                 "LEON is temporarily unavailable. Please check the AI service configuration and try again.",
             )
         if not config.model:
-            raise AIServiceError(503, "GEMINI_MODEL must not be empty.")
+            raise AIServiceError(503, "LEON's response service is not configured correctly. Please try again later.")
 
         self.model = config.model
         self._client = _client_for_key(config.api_key)
