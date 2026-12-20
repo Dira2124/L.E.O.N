@@ -127,8 +127,9 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     const hours=(availableMinutes/60).toFixed(1)
     const opening=nextWindow?'Your next available study time is '+availabilityLabel(nextWindow.start)+' from '+nextWindow.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' to '+nextWindow.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'I couldn’t find a free study window in the next seven days.'
     const priorities=workload.length? 'The work needing the most attention includes '+workload.slice(0,2).map(item=>item.title+' ('+item.reason.toLowerCase()+')').join(' and ')+'.':'You have no active tasks or assignments showing in your workload.'
-    onBriefingChange('Here’s your academic snapshot: you have about '+hours+' hours of available study time over the next seven days. '+opening+' '+priorities+' Let me know if you have any questions or want help planning your time.')
-  },[loading,availableMinutes,nextWindow?.start.getTime(),nextWindow?.end.getTime(),workload.map(item=>item.id+item.reason).join('|'),onBriefingChange])
+    const suggestion=recommendations.length?' I suggest starting with '+recommendations[0].title+' on '+availabilityLabel(recommendations[0].start)+' at '+recommendations[0].start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':''
+    onBriefingChange('Here’s your academic snapshot: you have about '+hours+' hours of available study time over the next seven days. '+opening+' '+priorities+suggestion+' Let me know if you have any questions or want help planning your time.')
+  },[loading,availableMinutes,nextWindow?.start.getTime(),nextWindow?.end.getTime(),workload.map(item=>item.id+item.reason).join('|'),recommendations.map(item=>item.id+item.start.getTime()).join('|'),onBriefingChange])
   return <aside className="dashboard-focus">
     <div className="focus-panel-heading"><div><span className="focus-kicker">YOUR ACADEMIC DAY</span><h2>In focus</h2></div><button className="focus-icon-button" onClick={()=>void load()} aria-label="Refresh schedule"><RefreshCw size={15}/></button></div>
     {error&&<p className="focus-error">{error}</p>}
