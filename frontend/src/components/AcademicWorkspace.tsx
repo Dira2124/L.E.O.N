@@ -63,7 +63,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
       if (tab === 'assignments') payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, due_at: form.due ? new Date(form.due).toISOString() : null, due_timezone_id: Intl.DateTimeFormat().resolvedOptions().timeZone, status: 'not_started' }
       if (tab === 'calendar') {
         if (!form.starts || !form.ends || new Date(form.ends) <= new Date(form.starts)) throw new Error('Choose a valid start and end time.')
-        payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, event_type: 'fixed_commitment', starts_at: new Date(form.starts).toISOString(), ends_at: new Date(form.ends).toISOString(), timezone_id: Intl.DateTimeFormat().resolvedOptions().timeZone, recurrence_rule: form.repeat_weekly ? 'FREQ=WEEKLY;BYDAY=' + form.weekday + (form.repeat_until ? ';UNTIL=' + form.repeat_until.replaceAll('-', '') + 'T235959Z' : '') : null }
+        payload = { ...payload, description: form.description.trim() || null, course_id: form.course_id || null, event_type: 'fixed_commitment', starts_at: new Date(form.starts).toISOString(), ends_at: new Date(form.ends).toISOString(), timezone_id: Intl.DateTimeFormat().resolvedOptions().timeZone, recurrence_rule: form.repeat_weekly ? 'FREQ=WEEKLY;BYDAY=' + form.weekday + (form.repeat_until ? ';UNTIL=' + form.repeat_until.replace(/-/g, '') + 'T235959Z' : '') : null }
       }
       const result = editing ? await db.from(table).update(payload).eq('id', editing) : await db.from(table).insert(payload)
       if (result.error) throw result.error
