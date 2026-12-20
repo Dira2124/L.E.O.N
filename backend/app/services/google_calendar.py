@@ -252,11 +252,11 @@ async def create_study_event(user_id: str, title: str, starts_at: str, ends_at: 
             if existing.is_error:
                 raise HTTPException(502, 'Google Calendar already contains this plan, but LEON could not verify it.')
             event = existing.json()
-            return {'event_id': event_id, 'already_exists': True, 'html_link': event.get('htmlLink')}
-        if response.is_error:
+        elif response.is_error:
             raise HTTPException(502, 'Google Calendar could not save the approved study session.')
-        event = response.json()
-    row = {'user_id': user_id, 'title': title[:500], 'description': description, 'event_type': 'flexible_session', 'starts_at': starts_at, 'ends_at': ends_at, 'timezone_id': timezone_id, 'source_kind': 'external_integration', 'source_system': 'google_calendar', 'source_identifier': event_id, 'created_by_kind': 'external_integration', 'last_modified_by_kind': 'external_integration'}
+        else:
+            event = response.json()
+    row = {'user_id': user_id, 'title': title[:500], 'description': description + '\nLEON_PLAN_KEY:' + plan_key, 'event_type': 'flexible_session', 'starts_at': starts_at, 'ends_at': ends_at, 'timezone_id': timezone_id, 'source_kind': 'external_integration', 'source_system': 'google_calendar', 'source_identifier': event_id, 'created_by_kind': 'external_integration', 'last_modified_by_kind': 'external_integration'}
     async with httpx.AsyncClient(timeout=30) as client:
         saved = await client.post(_required('SUPABASE_URL').rstrip('/') + '/rest/v1/calendar_events', params={'on_conflict': 'user_id,source_system,source_identifier'}, headers={**_db_headers(), 'Prefer': 'resolution=merge-duplicates,return=minimal'}, json=row)
     if saved.is_error:
