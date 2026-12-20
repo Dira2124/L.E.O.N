@@ -64,7 +64,7 @@ export function CourseOutlineImporter({ onComplete, onClose }: { onComplete: () 
         const start = new Date(meeting.start_date + 'T' + meeting.start_time + ':00')
         const end = new Date(meeting.start_date + 'T' + meeting.end_time + ':00')
         if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) continue
-        const until = meeting.end_date ? ';UNTIL=' + meeting.end_date.replaceAll('-', '') + 'T235959Z' : ''
+        const until = meeting.end_date ? ';UNTIL=' + meeting.end_date.replace(/-/g, '') + 'T235959Z' : ''
         const { error: saveError } = await db.from('calendar_events').insert({
           user_id: user.id, course_id: courseId, title: meeting.title || title.trim(),
           description: [meeting.description, meeting.location].filter(Boolean).join(' · ') || null,
