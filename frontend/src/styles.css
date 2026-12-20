@@ -1079,3 +1079,9 @@ body{background:#070d18}
  .briefing-priority strong,.briefing-suggestion strong{font-size:9px}
  .briefing-suggestion small{font-size:8px}
 }
+
+
+/* Reading voice preference in Settings */
+.settings-select-label{display:block;margin:0 0 7px;color:var(--muted);font-size:11px}
+.settings-select{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-raised);color:var(--ink);font:12px 'DM Sans',sans-serif}
+.settings-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
