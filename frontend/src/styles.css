@@ -914,3 +914,22 @@ body{background:#070d18}
   }
   .app-shell .desktop-home-content .dashboard-focus{min-height:0}
 }
+
+
+/* Compact academic-day panel so its content stays inside the home frame. */
+@media(max-width:760px){
+  .desktop-home-content>.leon-stage{gap:12px!important;padding:14px!important}
+  .desktop-home-content .dashboard-focus{
+    gap:10px!important;padding:13px!important;min-height:0;height:auto;
+    align-self:start;overflow:hidden;
+  }
+  .desktop-home-content .focus-panel-heading h2{font-size:23px;margin-top:3px}
+  .desktop-home-content .focus-section{gap:7px}
+  .desktop-home-content .focus-section-title{padding-bottom:7px}
+  .desktop-home-content .focus-workload-list{gap:4px}
+  .desktop-home-content .focus-workload-item{gap:4px;padding:6px 0}
+  .desktop-home-content .focus-workload-note{display:none}
+  .desktop-home-content .focus-task{padding:6px 0;gap:7px}
+  .desktop-home-content .focus-event{padding:6px 0}
+  .desktop-home-content .focus-privacy{padding-top:7px}
+}
