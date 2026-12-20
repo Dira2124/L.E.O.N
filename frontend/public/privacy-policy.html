@@ -21,6 +21,10 @@
 <p>If you choose to connect Google Calendar, LEON requests read-only access to calendar events. LEON imports event details into your LEON calendar to help you plan. LEON does not create, edit, or delete events in your Google Calendar. OAuth tokens used to maintain the connection are stored encrypted. You can disconnect Google Calendar from LEON's settings.</p>
 <h2>AI features</h2>
 <p>When you use LEON's AI assistant, the messages you submit and relevant academic context selected by the application may be sent to Google's Gemini API to generate a response. Do not submit information you do not want processed by that service. Google's handling of API data is governed by Google's applicable terms and privacy documentation.</p>
+<h2>Information we do not ask you to provide</h2>
+<p>LEON is designed for academic planning and does not ask users to provide government identification numbers, financial account details, biometric identifiers, medical records, or other sensitive personal details. However, some features accept free-text content, including task descriptions, calendar notes, uploaded course outlines, and AI messages. If you choose to include sensitive information in that content, it may be processed as described in this policy. Please do not submit information you do not want LEON or its service providers to process.</p>
+<h2>Course outline uploads</h2>
+<p>When you upload a PDF, Word document, or text course outline for extraction, the backend reads the file to identify course, schedule, and assessment details for your review. The extraction endpoint does not save the uploaded file as a stored LEON record. Information you choose to import may then be saved in your academic workspace.</p>
 <h2>How information is used</h2>
 <ul>
 <li>To authenticate you and provide your personal LEON workspace.</li>
@@ -32,9 +36,9 @@
 <h2>Service providers</h2>
 <p>LEON uses Supabase for authentication and database services, Google Gemini for AI responses, Google for optional Calendar authorization and event retrieval, Render for backend hosting, and Vercel for frontend hosting. These providers process information as needed to provide their services and under their own terms and policies.</p>
 <h2>Sharing and sale</h2>
-<p>LEON does not sell your personal information. Information is not shared with other users through the application except where you intentionally disclose it. Information may be processed by the service providers listed above or disclosed when required by law or necessary to protect the service and its users.</p>
+<p>LEON does not sell your personal information and does not use it to serve targeted advertisements. Information is not shared with other users through the application except where you intentionally disclose it. Information may be processed by the service providers listed above or disclosed when required by law or necessary to protect the service and its users.</p>
 <h2>Retention and deletion</h2>
-<p>Your information is retained while it is needed to operate your account and provide LEON. You can disconnect Google Calendar in settings. Account and stored-data deletion requests can be made through the LEON project contact channel on the project's Devpost page. Some information may remain in backups for a limited period or where retention is legally required.</p>
+<p>Your information is retained while it is needed to operate your account and provide LEON. You can disconnect Google Calendar in settings. You can permanently delete your account from Settings; this removes your Supabase Auth account and associated user-linked database records through cascading deletion. Some information may remain in backups for a limited period or where retention is legally required.</p>
 <h2>Security</h2>
 <p>LEON uses service-provider security controls and encrypts stored Google OAuth tokens. No online service can guarantee absolute security. Keep your sign-in credentials private and use the application only on devices you trust.</p>
 <h2>Children and student information</h2>
