@@ -177,7 +177,15 @@ async def disconnect(user_id: str) -> None:
     token = await _load_connection(user_id)
     if token and token.get("refresh_token"):
         async with httpx.AsyncClient(timeout=15) as client:
-            await client.post("https://oauth2.googleapis.com/revoke", params={"token": token["refresh_token"]})
+            response = await client.post(
+                "https://oauth2.googleapis.com/revoke",
+                params={"token": token["refresh_token"]},
+            )
+        if response.is_error:
+            raise HTTPException(
+                502,
+                "Google could not confirm token revocation. The connection was kept so you can retry disconnecting.",
+            )
     await _delete_connection(user_id)
 
 
