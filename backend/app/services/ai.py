@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from typing import Literal, Protocol, Sequence
 
 from app.config import get_gemini_config
-from app.services.gemini import GeminiProvider
 
 
 @dataclass(frozen=True)
@@ -30,4 +29,6 @@ class AIProvider(Protocol):
 
 
 def get_ai_provider() -> AIProvider:
+    from app.services.gemini import GeminiProvider
+
     return GeminiProvider(get_gemini_config())
