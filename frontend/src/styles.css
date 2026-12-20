@@ -1041,3 +1041,41 @@ body{background:#070d18}
  .desktop-home-content .focus-recommendation-detail strong{font-size:9px}
  .desktop-home-content .focus-recommendation-detail small{font-size:8px}
 }
+
+
+/* Structured daily briefing: scannable sections instead of a text paragraph. */
+.desktop-home-content .leon-welcome.academic-briefing{
+  display:grid!important;grid-template-columns:minmax(0,1fr);gap:13px;
+  padding:18px 19px;border:1px solid rgba(201,169,106,.28);
+  border-radius:14px;background:linear-gradient(135deg,rgba(19,31,51,.96),rgba(13,22,38,.96));
+}
+.academic-briefing .briefing-heading{display:flex;align-items:center;gap:10px}
+.academic-briefing .briefing-heading>svg{color:#d7b977;flex:0 0 auto}
+.academic-briefing .briefing-heading>div{display:grid;gap:3px}
+.academic-briefing .briefing-heading span,.briefing-section-label{color:#c9a96a;font:8px 'DM Mono',monospace;letter-spacing:.14em}
+.academic-briefing .briefing-heading strong{color:#f2eee6;font:500 17px 'Cormorant Garamond',Georgia,serif}
+.academic-briefing .briefing-availability{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid rgba(201,169,106,.2);border-radius:10px;background:rgba(201,169,106,.07)}
+.briefing-availability>div{display:grid;gap:3px}
+.briefing-availability>div>span{color:#9ba9bc;font:8px 'DM Mono',monospace;letter-spacing:.08em}
+.briefing-availability>div>strong{color:#f1e6d0;font:500 27px/1 'Cormorant Garamond',Georgia,serif}
+.briefing-availability>div>strong small{font-size:14px}
+.briefing-availability>p{display:flex;align-items:center;gap:6px;margin:0;color:#e4d8bd;font:10px/1.5 Inter,Arial,sans-serif;text-align:right}
+.briefing-availability>p svg{flex:0 0 auto;color:#c9a96a}
+.briefing-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.briefing-priorities,.briefing-suggestions{display:grid;align-content:start;gap:7px;min-width:0}
+.briefing-priority,.briefing-suggestion{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.035)}
+.briefing-priority i{display:grid;place-items:center;flex:0 0 17px;height:17px;border-radius:50%;background:rgba(201,169,106,.15);color:#d7b977;font:8px 'DM Mono',monospace;font-style:normal}
+.briefing-priority strong,.briefing-suggestion strong{color:#e7eaf0;font:500 10px/1.4 Inter,Arial,sans-serif}
+.briefing-suggestion{display:grid;gap:3px}
+.briefing-suggestion small{color:#a8b4c6;font:9px 'DM Mono',monospace}
+.academic-briefing .briefing-priorities>p,.academic-briefing .briefing-suggestions>p,.academic-briefing .briefing-loading{margin:0;color:#b3bdcc;font:10px/1.5 Inter,Arial,sans-serif}
+.academic-briefing .briefing-footer{margin:0;padding-top:9px;border-top:1px solid rgba(188,203,226,.1);color:#99a7ba;font:9px/1.55 Inter,Arial,sans-serif}
+@media(max-width:760px){
+ .desktop-home-content .leon-welcome.academic-briefing{gap:9px;padding:12px}
+ .academic-briefing .briefing-heading strong{font-size:15px}
+ .academic-briefing .briefing-availability{align-items:flex-start;flex-direction:column;gap:6px;padding:9px}
+ .briefing-availability>p{text-align:left;font-size:9px}
+ .briefing-columns{grid-template-columns:1fr;gap:9px}
+ .briefing-priority strong,.briefing-suggestion strong{font-size:9px}
+ .briefing-suggestion small{font-size:8px}
+}
