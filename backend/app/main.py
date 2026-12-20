@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 from typing import Literal
-from datetime import datetime
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import RedirectResponse
@@ -86,26 +85,6 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     model: str
-
-class GoogleStudyEventRequest(BaseModel):
-    title: str = Field(min_length=1, max_length=500)
-    starts_at: str = Field(min_length=10, max_length=40)
-    ends_at: str = Field(min_length=10, max_length=40)
-    plan_key: str = Field(min_length=1, max_length=300)
-    description: str = Field(default='', max_length=2000)
-    timezone_id: str = Field(min_length=1, max_length=100)
-
-    @model_validator(mode='after')
-    def validate_range(self) -> GoogleStudyEventRequest:
-        try:
-            start = datetime.fromisoformat(self.starts_at.replace('Z', '+00:00'))
-            end = datetime.fromisoformat(self.ends_at.replace('Z', '+00:00'))
-        except ValueError:
-            raise ValueError('Study session start and end must be valid ISO timestamps.') from None
-        if start.tzinfo is None or end.tzinfo is None or start >= end:
-            raise ValueError('Study session must have a valid timezone and end after it starts.')
-        return self
-
 
 @app.get("/api/health/gemini")
 def gemini_health():
@@ -207,16 +186,6 @@ async def google_calendar_callback(code: str | None = None, state: str | None = 
 async def google_calendar_status(user: dict = Depends(get_current_supabase_user)):
     return await google_calendar.connection_status(user["sub"])
 
-
-@app.post('/api/integrations/google/study-events')
-async def google_calendar_create_study_event(
-    request: GoogleStudyEventRequest,
-    user: dict = Depends(get_current_supabase_user),
-):
-    return await google_calendar.create_study_event(
-        user['sub'], request.title, request.starts_at, request.ends_at,
-        request.plan_key, request.description, request.timezone_id,
-    )
 
 @app.post("/api/integrations/google/sync")
 async def google_calendar_sync(
