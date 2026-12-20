@@ -97,6 +97,38 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     finally{setLoading(false)}
   },[])
   useEffect(()=>{void load()},[load])
+  async function approveStudySession(item:StudyRecommendation){
+    const start=item.start.toISOString()
+    const end=item.end.toISOString()
+    const approved=window.confirm('Add this study session to your LEON calendar?\n\n'+item.title+'\n'+item.start.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' · '+item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'–'+item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'\n\nWhy: '+item.reason+'\n\nLEON will check for conflicts before saving. This action only happens if you approve.')
+    if(!approved)return
+    try{
+      const db=getSupabaseClient()
+      const {data:{user},error:userError}=await db.auth.getUser()
+      if(userError||!user)throw userError??new Error('Please sign in again before adding a study session.')
+      const {data:conflicts,error:conflictError}=await db.from('calendar_events').select('id,title,starts_at,ends_at').neq('event_type','optional_commitment').lt('starts_at',end).gt('ends_at',start).limit(1)
+      if(conflictError)throw conflictError
+      if(conflicts?.length){
+        window.alert('This time now conflicts with “'+conflicts[0].title+'”. LEON has not added the study session. Refresh your Academic Day panel to see updated availability.')
+        await load()
+        return
+      }
+      const {error:insertError}=await db.from('calendar_events').insert({
+        user_id:user.id,title:item.title,description:'LEON study plan. '+item.reason,
+        event_type:'flexible_session',starts_at:start,ends_at:end,
+        start_date:null,end_date_exclusive:null,
+        timezone_id:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
+        source_kind:'leon_ai',source_system:'leon_plan',
+        source_identifier:item.kind.toLowerCase()+':'+item.id+':'+start,
+        created_by_kind:'leon_ai',last_modified_by_kind:'leon_ai'
+      })
+      if(insertError)throw insertError
+      window.alert('Approved. “'+item.title+'” has been added to your LEON calendar.')
+      await load()
+    }catch(err){
+      setError(err instanceof Error?'Could not add the approved study session: '+err.message:'Could not add the approved study session.')
+    }
+  }
   async function complete(id:string){
     const {error}=await getSupabaseClient().from('tasks').update({status:'completed'}).eq('id',id)
     if(error){setError(error.message);return}
@@ -142,7 +174,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
       <p className="focus-workload-note">Priority is calculated from deadline proximity, task priority and remaining checklist work.</p>
     </section>
     <section className="focus-section"><div className="focus-section-title"><span><Clock3 size={15}/> Suggested study sessions</span><span className="focus-suggestion-tag">PROPOSED</span></div>
-      {loading?<p className="focus-empty">Finding a clear study window…</p>:recommendations.length===0?<p className="focus-empty">No suitable study sessions found in your current availability.</p>:<div className="focus-recommendations">{recommendations.map(item=><article className="focus-recommendation" key={item.id}><div className="focus-recommendation-time"><strong>{item.start.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</strong><span>{item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}–{item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div><div className="focus-recommendation-detail"><strong>{item.title}</strong><small>{item.kind} · {item.reason}</small></div></article>)}</div>}
+      {loading?<p className="focus-empty">Finding a clear study window…</p>:recommendations.length===0?<p className="focus-empty">No suitable study sessions found in your current availability.</p>:<div className="focus-recommendations">{recommendations.map(item=><article className="focus-recommendation" key={item.id}><div className="focus-recommendation-time"><strong>{item.start.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</strong><span>{item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}–{item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div><div className="focus-recommendation-detail"><strong>{item.title}</strong><small>{item.kind} · {item.reason}</small><button type="button" className="focus-approve-session" onClick={()=>void approveStudySession(item)}>Approve &amp; add to calendar</button></div></article>)}</div>}
       <p className="focus-recommendation-note">Suggestions use open calendar windows and 15-minute spacing. Nothing is added to your calendar.</p>
     </section>
     <section className="focus-section"><div className="focus-section-title"><span><ListTodo size={15}/> My tasks</span><button onClick={onOpenTasks}>View all</button></div>
