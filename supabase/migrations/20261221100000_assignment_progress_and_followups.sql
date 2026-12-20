@@ -78,4 +78,8 @@ create policy academic_follow_ups_owner_access on public.academic_follow_ups
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
+-- RLS controls row ownership; authenticated users also need table privileges to access the tables.
+revoke all on public.assignment_checklist_items, public.academic_follow_ups from public, anon;
+grant select, insert, update, delete on public.assignment_checklist_items, public.academic_follow_ups to authenticated;
+
 commit;
