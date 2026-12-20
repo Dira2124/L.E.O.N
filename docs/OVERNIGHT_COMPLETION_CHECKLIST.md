@@ -7,11 +7,11 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 ## A. Academic progress management
 - [x] Courses, assignments, tasks, due dates, task status and priority.
 - [x] Assignment-to-task links and task dependencies in the database.
-- [ ] Assignment detail view with checklist items and subtasks.
-- [ ] Subtask status, due dates, ordering and completion history.
-- [ ] Automatic assignment progress percentage derived from checklist completion.
-- [ ] Follow-up records linked to assignments/tasks, with due dates and outcomes.
-- [ ] Reminder preferences and visible follow-up queue.
+- [x] Assignment progress panel with a checklist (subtask-style items).
+- [x] Checklist item status, due dates, ordering and completion timestamps.
+- [x] Automatic assignment progress percentage derived from checklist completion.
+- [x] Follow-up records linked to assignments, with due dates and completion state.
+- [ ] Reminder preferences and a cross-assignment follow-up queue.
 
 ## B. Planning and scheduling intelligence
 - [ ] Deterministic workload and urgency scoring.
