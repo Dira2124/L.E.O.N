@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ChevronLeft, ChevronRight, Plus, Trash2, X, Upload, CalendarDays } from 'lucide-react'
 import { getSupabaseClient } from '../../lib/supabase'
-import { GoogleCalendarSettings } from '../GoogleCalendarSettings'
 
 type Mode = 'month' | 'week' | 'day'
 type EventRow = {
