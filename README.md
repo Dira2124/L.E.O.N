@@ -1,4 +1,4 @@
-# LEON — Learning Engine for Organization and Navigation
+# LEON - Learning Engine for Organization and Navigation
 
 Initial development foundation for the LEON academic assistant.
 
