@@ -1146,3 +1146,32 @@ body{background:#070d18}
     width:100%!important;max-width:none!important;
   }
 }
+
+
+/* Keep the conversation wide, but stop exactly at the Academic Day column. */
+@media(min-width:761px){
+  .desktop-home-content>.leon-stage{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(300px,34%)!important;
+    align-items:stretch!important;
+    gap:clamp(18px,2vw,30px)!important;
+    overflow:hidden!important;
+  }
+  .desktop-home-content>.leon-stage>.command-copy{
+    grid-column:1!important;
+    grid-row:1!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    position:relative!important;z-index:1!important;
+  }
+  .desktop-home-content>.leon-stage>.dashboard-focus{
+    grid-column:2!important;
+    grid-row:1!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    position:relative!important;z-index:2!important;
+  }
+  .desktop-home-content>.leon-stage .conversation-toolbar,
+  .desktop-home-content>.leon-stage .leon-transcript,
+  .desktop-home-content>.leon-stage .leon-input{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+}
