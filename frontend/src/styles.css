@@ -1079,3 +1079,36 @@ body{background:#070d18}
  .briefing-priority strong,.briefing-suggestion strong{font-size:9px}
  .briefing-suggestion small{font-size:8px}
 }
+
+
+/* Make LEON's conversation the primary workspace, with Academic Day as support. */
+@media(min-width:761px){
+  .desktop-home-content>.leon-stage{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.9fr) minmax(285px,.82fr);
+    align-items:stretch!important;
+    gap:clamp(14px,1.8vw,28px)!important;
+    padding:clamp(18px,2vw,30px)!important;
+  }
+  .desktop-home-content>.leon-stage>.command-copy{
+    width:100%!important;min-width:0;padding:clamp(22px,2.4vw,38px)!important;
+    display:flex;flex-direction:column;justify-content:flex-start;
+  }
+  .desktop-home-content>.leon-stage>.dashboard-focus{
+    width:100%;min-width:0;max-width:none;
+    align-self:stretch;max-height:calc(100dvh - 150px)!important;
+  }
+  .desktop-home-content .leon-heading-row h2{font-size:clamp(42px,4.5vw,70px)!important}
+  .desktop-home-content .leon-heading-row p{font-size:13px}
+  .desktop-home-content .leon-transcript{
+    min-height:210px!important;max-height: min(42vh,390px)!important;
+  }
+  .desktop-home-content .leon-welcome.academic-briefing{
+    padding:clamp(16px,1.7vw,24px)!important;gap:15px!important;
+  }
+  .desktop-home-content .briefing-availability>div>strong{font-size:32px}
+  .desktop-home-content .briefing-priority strong,
+  .desktop-home-content .briefing-suggestion strong{font-size:11px}
+  .desktop-home-content .leon-input-row,
+  .desktop-home-content .command-input{min-height:58px}
+}
