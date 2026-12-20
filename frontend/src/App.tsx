@@ -541,27 +541,7 @@ function App() {
           {active === 'Courses' && <AcademicWorkspace key={active} initialTab={active} />}
           {active === 'Follow-ups' && <FollowUpsPage />}
           {active === 'Notifications' && <NotificationsPage />}
-        </div>
-      </main>
-
-      {settingsOpen && (
-        <div className="settings-backdrop" onClick={() => setSettingsOpen(false)}>
-          <section className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={event => event.stopPropagation()}>
-            <div className="settings-heading"><div><div className="eyebrow">PERSONALIZE YOUR SPACE</div><h2 id="settings-title">Settings</h2></div><button className="icon-button" onClick={() => setSettingsOpen(false)} aria-label="Close appearance settings"><X size={18}/></button></div>
-            <div className="settings-group"><span className="settings-label">COLOR MODE</span><div className="theme-options">
-              {([{ value: 'system', label: 'System', icon: Command }, { value: 'light', label: 'Light', icon: Sun }, { value: 'dark', label: 'Dark', icon: Moon }] as const).map(({ value, label, icon: Icon }) => <button key={value} className={`theme-option ${theme === value ? 'selected' : ''}`} onClick={() => setTheme(value)} aria-pressed={theme === value}><Icon size={16}/>{label}</button>)}
-            </div></div>
-            <div className="settings-group"><span className="settings-label">ACCENT COLOR</span><div className="accent-options">
-              {accents.map(color => <button key={color.value} className={`accent-swatch ${accent.toLowerCase() === color.value ? 'selected' : ''}`} style={{ '--swatch': color.value } as CSSProperties} onClick={() => setAccent(color.value)} aria-label={`${color.name} accent`} aria-pressed={accent.toLowerCase() === color.value}/>)}
-              <label className="custom-accent" title="Choose a custom accent color"><input type="color" value={accent} onChange={event => setAccent(event.target.value)} aria-label="Choose custom accent color"/><span>Custom</span></label>
-            </div></div>
-            <div className="settings-group"><span className="settings-label">READING VOICE</span><label className="settings-select-label" htmlFor="settings-reading-voice">Choose LEON’s voice</label><div className="settings-voice-controls"><select id="settings-reading-voice" className="settings-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Browser default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><button type="button" className="icon-button" onClick={toggleSpeechPause} disabled={!window.speechSynthesis?.speaking} aria-label={speechPaused ? 'Resume speech' : 'Pause speech'}>{speechPaused ? <Play size={15}/> : <Pause size={15}/>}</button><button type="button" className="icon-button" onClick={stopSpeech} disabled={!window.speechSynthesis?.speaking} aria-label="Stop reading"><Square size={14}/></button></div><p className="settings-footnote">Google UK English Male is the default when that voice is installed in your browser. Available voices depend on your device.</p></div>
-            <div className="settings-group"><span className="settings-label">LEON INTRODUCTION</span><button className="theme-option" onClick={() => { setSettingsOpen(false); sessionStorage.removeItem('leon-intro-seen'); setIntroVisible(true) }}><Sparkles size={16}/> Replay cinematic introduction</button><p className="settings-footnote">Learning Engine for Organization and Navigation.</p></div>
-            <div className="settings-group settings-legal"><span className="settings-label">LEGAL & PRIVACY</span><div><a href="/privacy-policy.html" target="_blank" rel="noreferrer">Privacy policy</a><a href="/terms-of-service.html" target="_blank" rel="noreferrer">Terms of service</a><a href="/about.html" target="_blank" rel="noreferrer">About LEON</a></div></div>
-            <p className="settings-footnote">Your preferences are saved on this device.</p>
-          </section>
-        </div>
-      )}          {active === 'Settings' && (
+          {active === 'Settings' && (
             <section className="settings-page" aria-labelledby="settings-title">
               <div className="settings-page-inner">
                 <div className="settings-heading"><div><div className="eyebrow">PERSONALIZE YOUR SPACE</div><h1 id="settings-title">Settings</h1><p className="settings-page-intro">Manage how LEON looks, sounds, and works for you.</p></div></div>
@@ -586,6 +566,10 @@ function App() {
               </div>
             </section>
           )}
+        </div>
+      </main>
+
+
 
     </div>
   )
