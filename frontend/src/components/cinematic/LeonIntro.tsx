@@ -47,8 +47,8 @@ export function LeonIntro({ onComplete }: Props) {
         angle: arm * Math.PI * 2 / 3 + radius * 7.2 + (random(i + 31) - .5) * (.16 + radius * .34),
         arm,
         spread: (random(i + 47) - .5) * (.025 + radius * .105),
-        size: .22 + Math.pow(random(i + 61), 3.2) * (radius < .2 ? 2.2 : 1.55),
-        alpha: .18 + random(i + 79) * .78,
+        size: .32 + Math.pow(random(i + 61), 2.7) * (radius < .2 ? 2.7 : 1.9),
+        alpha: .38 + random(i + 79) * .62,
         hue: random(i + 97),
         depth: (random(i + 113) - .5) * (.12 + radius * .24),
       }
@@ -81,7 +81,7 @@ export function LeonIntro({ onComplete }: Props) {
       const ease = 1 - Math.pow(1 - progress, 3)
       const cx = width * .5
       const cy = height * .49
-      const scale = Math.min(width / 1150, height / 760) * (0.82 + ease * .2)
+      const scale = Math.min(width / 1050, height / 690) * (0.96 + ease * .24)
       const rotation = elapsed * .035
 
       context.fillStyle = '#030712'
@@ -141,7 +141,7 @@ export function LeonIntro({ onComplete }: Props) {
         const y = Math.sin(a) * r + p.depth * r
         const inner = p.radius < .2
         const color = p.hue > .82 ? '226,207,170' : p.hue > .48 ? '175,207,244' : '115,169,225'
-        context.globalAlpha = p.alpha * (inner ? .72 : .54) * (1 - p.radius * .38)
+        context.globalAlpha = p.alpha * (inner ? .9 : .78) * (1 - p.radius * .22)
         context.fillStyle = `rgba(${color},${context.globalAlpha})`
         context.beginPath()
         context.arc(x, y, p.size * (inner ? 1.25 : 1), 0, Math.PI * 2)
