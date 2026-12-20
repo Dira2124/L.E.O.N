@@ -25,7 +25,7 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [x] Notification-level deduplication enforced by a unique per-user source key; deadline changes generate a new reminder identity when the due value changes.
 - [x] In-app notification inbox with unread/read/dismiss states.
 - [ ] Configurable reminder lead times and quiet hours (preference persistence verified; scheduled generator now enforces both, awaiting live verification).
-- [ ] Permission gates for every consequential action.
+- [ ] Permission gates for every consequential action (confirmation guards now cover destructive deletes, course cascades, imported-source removal, Google disconnect and sync, calendar event edits, and AI study-session approval; full action audit and manual verification remain).
 
 ## D. University integrations
 - [x] Google Calendar connection/import foundation.
