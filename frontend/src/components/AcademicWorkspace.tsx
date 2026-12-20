@@ -24,7 +24,8 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
   const [editing, setEditing] = useState<string | null>(null)
   const [form, setForm] = useState(blank)
   const [showForm, setShowForm] = useState(false)
-  const [showImporter, setShowImporter] = useState(false)\n  const [progressAssignment, setProgressAssignment] = useState<Assignment | null>(null)
+  const [showImporter, setShowImporter] = useState(false)
+  const [progressAssignment, setProgressAssignment] = useState<Assignment | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
