@@ -171,15 +171,12 @@ async def google_calendar_connect(user: dict = Depends(get_current_supabase_user
 
 @app.get("/api/integrations/google/callback")
 async def google_calendar_callback(code: str | None = None, state: str | None = None, error: str | None = None):
-    frontend_url = os.getenv("FRONTEND_APP_URL", "http://localhost:5173").strip().rstrip("/")
-    if not frontend_url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
-        raise HTTPException(503, "FRONTEND_APP_URL must use HTTPS outside local development.")
     if error:
-        return RedirectResponse(f"{frontend_url}/?google_calendar=denied")
+        return RedirectResponse("http://localhost:5173/?google_calendar=denied")
     if not code or not state:
         raise HTTPException(400, "Google authorization response is incomplete.")
     await google_calendar.finish_authorization(code, state)
-    return RedirectResponse(f"{frontend_url}/?google_calendar=connected")
+    return RedirectResponse("http://localhost:5173/?google_calendar=connected")
 
 
 @app.get("/api/integrations/google/status")
