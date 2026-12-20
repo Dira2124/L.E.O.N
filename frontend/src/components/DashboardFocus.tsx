@@ -65,7 +65,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar }: { onOpenTasks:()
     const assignmentItems=assignments.map(assignment=>{
       const items=checklist.filter(item=>item.assignment_id===assignment.id)
       const remaining=items.length?items.filter(item=>!item.is_completed).length/items.length:1
-      const due=assignment.due_at?assignment.due_at.slice(0,10):assignment.due_on
+      const due=assignment.due_at?new Date(assignment.due_at).toLocaleDateString('en-CA'):assignment.due_on
       return scoreWorkItem({id:assignment.id,title:assignment.title,kind:'Assignment' as const,priority:'normal',due,course_id:assignment.course_id,remaining},now)
     })
     return [...taskItems,...assignmentItems].sort((a,b)=>b.score-a.score||((a.due??'9999').localeCompare(b.due??'9999'))).slice(0,4)
