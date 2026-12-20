@@ -5,8 +5,35 @@ import { getSupabaseClient } from '../lib/supabase'
 type Task = { id:string; title:string; status:string; priority:string; due_on:string|null; course_id:string|null }
 type Assignment = { id:string; title:string; status:string; due_at:string|null; due_on:string|null; course_id:string|null }
 type ChecklistItem = { assignment_id:string; is_completed:boolean }
-type Event = { id:string; title:string; starts_at:string|null; start_date:string|null; ends_at:string|null }
+type Event = { id:string; title:string; event_type:string; starts_at:string|null; start_date:string|null; ends_at:string|null; end_date_exclusive:string|null }
 type Course = { id:string; course_code:string|null; title:string }
+
+type FreeWindow = { start:Date; end:Date }
+export function calculateAvailableTime(events:Event[], now:Date, days=7, bufferMinutes=15):FreeWindow[] {
+  const windows:FreeWindow[]=[]
+  const dateKey=(d:Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+  for(let offset=0;offset<days;offset++){
+    const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset)
+    const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate(),8,0)
+    const dayEnd=new Date(date.getFullYear(),date.getMonth(),date.getDate(),22,0)
+    let cursor=offset===0&&now>dayStart?new Date(now):new Date(dayStart)
+    const blocks:FreeWindow[]=[]
+    for(const event of events){
+      if(event.event_type==='optional_commitment')continue
+      if(event.start_date){
+        if(dateKey(date)>=event.start_date&&dateKey(date)<(event.end_date_exclusive||event.start_date))blocks.push({start:dayStart,end:dayEnd})
+      }else if(event.starts_at&&event.ends_at){
+        const start=new Date(new Date(event.starts_at).getTime()-bufferMinutes*60000)
+        const end=new Date(new Date(event.ends_at).getTime()+bufferMinutes*60000)
+        if(start<dayEnd&&end>dayStart)blocks.push({start:start<dayStart?dayStart:start,end:end>dayEnd?dayEnd:end})
+      }
+    }
+    blocks.sort((a,b)=>a.start.getTime()-b.start.getTime())
+    for(const block of blocks){if(block.start>cursor)windows.push({start:new Date(cursor),end:new Date(block.start)});if(block.end>cursor)cursor=new Date(block.end)}
+    if(cursor<dayEnd)windows.push({start:new Date(cursor),end:dayEnd})
+  }
+  return windows.filter(w=>w.end.getTime()-w.start.getTime()>=30*60000)
+}
 type WorkItem = { id:string; title:string; kind:'Task'|'Assignment'; priority:string; due:string|null; course_id:string|null; remaining:number; score:number; reason:string }
 
 function dateOnly(value:string, now:Date):number {
@@ -41,7 +68,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar }: { onOpenTasks:()
         db.from('tasks').select('id,title,status,priority,due_on,course_id').neq('status','completed').neq('status','cancelled'),
         db.from('assignments').select('id,title,status,due_at,due_on,course_id').not('status','in','(submitted,graded,cancelled)'),
         db.from('assignment_checklist_items').select('assignment_id,is_completed'),
-        db.from('calendar_events').select('id,title,starts_at,start_date,ends_at').order('starts_at',{ascending:true,nullsFirst:false}).limit(20),
+        db.from('calendar_events').select('id,title,event_type,starts_at,start_date,ends_at,end_date_exclusive').order('starts_at',{ascending:true,nullsFirst:false}),
         db.from('courses').select('id,course_code,title')
       ])
       for(const result of [t,a,p,e,c]) if(result.error) throw result.error
@@ -58,6 +85,10 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar }: { onOpenTasks:()
   const now=new Date()
   const day=now.toLocaleDateString('en-CA')
   const upcoming=events.filter(e=>(e.start_date??e.starts_at?.slice(0,10)??'')>=day).slice(0,4)
+  const freeWindows=useMemo(()=>calculateAvailableTime(events,now),[events,day])
+  const availableMinutes=freeWindows.reduce((total,w)=>total+(w.end.getTime()-w.start.getTime())/60000,0)
+  const nextWindow=freeWindows[0]
+  const availabilityLabel=(d:Date)=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})
   const courseName=(id:string|null)=>{const c=courses.find(x=>x.id===id);return c?(c.course_code??c.title):'Personal'}
   const dateLabel=(value:string|null)=>value?new Date(value+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No due date'
   const workload=useMemo(()=>{
@@ -78,6 +109,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar }: { onOpenTasks:()
       {loading?<p className="focus-empty">Assessing your workload…</p>:workload.length===0?<p className="focus-empty">No active work to assess.</p>:<div className="focus-workload-list">{workload.slice(0,2).map(item=><article className="focus-workload-item" key={item.kind+item.id}><div className="focus-workload-top"><strong>{item.title}</strong><span className={'focus-workload-level '+(item.score>=70?'high':'')}>{workloadLevel(item.score)}</span></div><div className="focus-workload-meta"><span>{item.kind} · {courseName(item.course_id)}</span><span>{item.reason}</span></div><div className="focus-workload-track"><span style={{width:item.score+'%'}}/></div></article>)}</div>}
       <p className="focus-workload-note">Priority is calculated from deadline proximity, task priority and remaining checklist work.</p>
     </section>
+    <section className="focus-availability"><div><span className="focus-availability-kicker">AVAILABLE STUDY TIME · NEXT 7 DAYS</span><strong>{loading?'Calculating…':(availableMinutes/60).toFixed(1)+' hours'}</strong></div><p>{loading?'Checking calendar commitments.':nextWindow?'Next opening: '+availabilityLabel(nextWindow.start)+' · '+nextWindow.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'–'+nextWindow.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'No free study windows found in the next 7 days.'}</p><small>Based on 8 a.m.–10 p.m. study hours, fixed commitments and 15-minute buffers.</small></section>
     <section className="focus-section"><div className="focus-section-title"><span><ListTodo size={15}/> My tasks</span><button onClick={onOpenTasks}>View all</button></div>
       {loading?<p className="focus-empty">Loading your tasks…</p>:tasks.length===0?<p className="focus-empty">You're all caught up. No open tasks.</p>:<div className="focus-task-list">{tasks.slice(0,1).map(task=><article className="focus-task" key={task.id}><button onClick={()=>void complete(task.id)} aria-label={'Complete '+task.title}><Check size={13}/></button><div><strong>{task.title}</strong><small>{courseName(task.course_id)} · {dateLabel(task.due_on)}</small></div><span className={'focus-priority '+task.priority}>{task.priority}</span></article>)}</div>}
       <button className="focus-add-button" onClick={onOpenTasks}><Plus size={14}/> Manage tasks</button>
