@@ -1175,3 +1175,32 @@ body{background:#070d18}
     width:100%!important;max-width:100%!important;min-width:0!important;
   }
 }
+
+
+/* User controls for balancing the conversation and Academic Day panels. */
+@media(min-width:761px){
+  .desktop-home-content>.leon-stage{
+    grid-template-columns:minmax(0, 2fr) minmax(280px, 1fr);
+  }
+  .desktop-home-content>.leon-stage.academic-day-collapsed{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .desktop-home-content>.leon-stage.academic-day-collapsed>.dashboard-focus{display:none!important}
+}
+.conversation-layout-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.conversation-width-control{display:flex;align-items:center;gap:7px;color:var(--muted);font:8px 'DM Mono',monospace;letter-spacing:.08em;white-space:nowrap}
+.conversation-width-control input{width:86px;accent-color:var(--accent);cursor:ew-resize}
+.conversation-width-control>span:last-child{min-width:24px;color:var(--accent)}
+.layout-toggle{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025);color:var(--ink);font:10px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer}
+.layout-toggle:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:760px){
+  .conversation-layout-controls{gap:6px}
+  .conversation-width-control{gap:4px;font-size:7px}
+  .conversation-width-control input{width:58px}
+  .layout-toggle{font-size:9px;padding:0 7px}
+}
+@media(max-width:460px){
+  .conversation-layout-controls{flex-wrap:wrap;justify-content:flex-end}
+  .conversation-label{font-size:7px!important}
+  .conversation-width-control input{width:48px}
+}
