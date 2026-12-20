@@ -97,6 +97,7 @@ export function AuthScreen() {
           </button>
         </form>
         <p className="auth-footnote">Your learning space, thoughtfully organized.</p>
+        <nav className="auth-legal-links" aria-label="Legal information"><a href="/privacy-policy.html">Privacy policy</a><a href="/terms-of-service.html">Terms of service</a><a href="/about.html">About LEON</a></nav>
       </section>
     </main>
   )
