@@ -23,6 +23,9 @@ export function GoogleCalendarSettings({ accessToken }: { accessToken: string })
     try {
       const result = await request('/api/integrations/google/status')
       setConnected(Boolean(result.connected))
+      setNotice(result.requires_reconnect
+        ? 'This connection still has the older event-management permission. Disconnect and reconnect to replace it with read-only access.'
+        : '')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not check Google Calendar status.')
     } finally {
@@ -95,6 +98,6 @@ export function GoogleCalendarSettings({ accessToken }: { accessToken: string })
           </>}
     </div>
     {notice && <p className="settings-footnote" role="status">{notice}</p>}
-    <p className="settings-footnote">LEON can read and import events. It cannot edit or delete events in Google Calendar.</p>
+    <p className="settings-footnote">LEON only reads and imports Google Calendar events. It cannot create, edit, or delete events in Google Calendar.</p>
   </div>
 }
