@@ -1204,3 +1204,13 @@ body{background:#070d18}
   .conversation-label{font-size:7px!important}
   .conversation-width-control input{width:48px}
 }
+
+
+/* Explicit user approval for adding a proposed study session to the calendar. */
+.focus-approve-session{
+  justify-self:start;margin-top:4px;padding:6px 9px;border:1px solid rgba(201,169,106,.42);
+  border-radius:7px;background:rgba(201,169,106,.09);color:#e8d6ad;
+  font:9px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s,border-color .15s;
+}
+.focus-approve-session:hover{background:rgba(201,169,106,.18);border-color:rgba(201,169,106,.75)}
+.focus-approve-session:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
