@@ -33,9 +33,10 @@ export async function sendLeonMessage(
       },
       body: JSON.stringify({ message, history }),
     })
-  } catch {
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : 'Unknown network error'
     throw new LeonApiError(
-      'Could not reach LEON. Check that the backend is running and try again.',
+      `Could not reach LEON at ${apiBaseUrl}. Browser network error: ${reason}`,
       0,
     )
   }
