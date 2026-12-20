@@ -1530,3 +1530,19 @@ body{background:#070d18}
 @media(prefers-reduced-motion:reduce){
   .leon-code-cinema .leon-galaxy-rotation{animation:none!important}
 }
+
+
+/* Procedural cinematic galaxy: canvas-rendered star clusters, dust and luminous core. */
+.leon-pro-cinema{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#030712;color:#f3f0e9}
+.leon-pro-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.leon-pro-wordmark{
+  position:absolute;left:50%;top:78%;transform:translate(-50%,12px);
+  color:rgba(246,244,238,.94);font:300 clamp(48px,8vw,104px)/1 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:.38em;padding-left:.38em;text-shadow:0 0 26px rgba(176,204,239,.18);
+  opacity:0;filter:blur(8px);transition:opacity 1.5s ease,transform 1.8s cubic-bezier(.2,.65,.2,1),filter 1.5s ease;
+  pointer-events:none
+}
+.leon-pro-wordmark.is-visible{opacity:1;filter:blur(0);transform:translate(-50%,0)}
+.leon-pro-cinema .intro-skip{z-index:10}
+@media(max-width:640px){.leon-pro-wordmark{top:80%;font-size:clamp(42px,12vw,70px)}}
+@media(prefers-reduced-motion:reduce){.leon-pro-wordmark{transition:none}}
