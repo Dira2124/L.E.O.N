@@ -33,7 +33,7 @@ export function FollowUpsPage() {
       setItems((f.data ?? []) as FollowUp[])
       setAssignments(a.data ?? [])
       setTasks(t.data ?? [])
-      if (p.data) setPreferences(p.data as ReminderPreferences)
+      if (p.data) setPreferences({ ...(p.data as ReminderPreferences), quiet_hours_start: p.data.quiet_hours_start?.slice(0, 5) ?? null, quiet_hours_end: p.data.quiet_hours_end?.slice(0, 5) ?? null })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load your follow-ups.')
     } finally {
