@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LEON LEARN Companion</title>
+  <style>
+    body{font:14px system-ui,sans-serif;width:320px;margin:0;padding:18px;background:#10151d;color:#edf2f7}
+    h1{font-size:17px;margin:0 0 8px}p{line-height:1.45;color:#b8c4d2}
+    button{width:100%;padding:11px;border:0;border-radius:8px;background:#80d8cb;color:#10201e;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}#status{min-height:42px;margin-top:12px;font-size:13px}
+    small{color:#91a0b2}
+  </style>
+</head>
+<body>
+  <h1>LEON LEARN Companion</h1>
+  <p>Export your own Waterloo LEARN courses and dated course items. This tool only reads LEARN data and saves a JSON file on your device.</p>
+  <button id="scan">Scan current LEARN session</button>
+  <div id="status" role="status">Open learn.uwaterloo.ca in a tab and sign in first.</div>
+  <small>No password or session cookie is collected or uploaded.</small>
+  <script src="popup.js"></script>
+</body>
+</html>
