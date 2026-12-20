@@ -12,7 +12,6 @@ from app.config import (
     MAX_CONVERSATION_CHARACTERS,
     MAX_HISTORY_MESSAGES,
     MAX_MESSAGE_CHARACTERS,
-    get_ai_config,
     get_gemini_config,
 )
 from app.auth import get_current_supabase_user
@@ -86,22 +85,6 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     model: str
-
-@app.get("/api/health/ai")
-def ai_health():
-    config = get_ai_config()
-    providers = {
-        "gemini": bool(config.gemini.api_key and config.gemini.model),
-        "openai": bool(config.openai_api_key and config.openai_model),
-    }
-    return {
-        "provider": config.provider,
-        "fallback_provider": config.fallback_provider,
-        "configured": providers[config.provider],
-        "fallback_configured": providers.get(config.fallback_provider) if config.fallback_provider else None,
-        "available_providers": [name for name, ready in providers.items() if ready],
-    }
-
 
 @app.get("/api/health/gemini")
 def gemini_health():
