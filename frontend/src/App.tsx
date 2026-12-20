@@ -67,6 +67,8 @@ function App() {
   const [tasksError, setTasksError] = useState('')
   const [message, setMessage] = useState('')
   const [chat, setChat] = useState<ChatMessage[]>([])
+  const [academicBriefing, setAcademicBriefing] = useState('I’m checking your calendar and academic workload now. I’ll give you a quick picture of what’s ahead in a moment.')
+  const updateAcademicBriefing = useCallback((value:string) => setAcademicBriefing(value), [])
   const [thinking, setThinking] = useState(false)
   const [responding, setResponding] = useState(false)
   const [listening, setListening] = useState(false)
@@ -435,7 +437,7 @@ function App() {
                     <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
                   </div>
                   <div className="leon-transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with LEON">
-                    {chat.length === 0 && <div className="leon-welcome"><Sparkles size={16}/><p>What would you like to work through? I can now reference the courses, tasks, assignments, and calendar records in your LEON workspace. Ask me what’s coming up or what deserves your attention.</p></div>}
+                    {chat.length === 0 && <div className="leon-welcome"><Sparkles size={16}/><p>{academicBriefing}</p></div>}
                     {chat.map(turn => (
                       <article key={turn.id} className={`chat-turn ${turn.role} ${turn.state}`}>
                         <div className="chat-turn-meta"><span>{turn.role === 'assistant' ? 'LEON' : 'YOU'}</span>{turn.state === 'sending' && <small>Sending…</small>}{turn.state === 'failed' && <small>Not delivered</small>}</div>
@@ -463,7 +465,7 @@ function App() {
                   {availableVoices.length > 0 && <div className="voice-settings-row"><label htmlFor="leon-voice-select">Reading voice</label><select id="leon-voice-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><button type="button" onClick={toggleSpeechPause} disabled={!window.speechSynthesis?.speaking} aria-label={speechPaused ? 'Resume speech' : 'Pause speech'}>{speechPaused ? <Play size={14}/> : <Pause size={14}/>}</button><button type="button" onClick={stopSpeech} aria-label="Stop speech"><Square size={13}/></button></div>}
                   <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>PRIVATE ACADEMIC READ ACCESS ENABLED</span></div>
                 </div>
-                <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} />
+                <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} onBriefingChange={updateAcademicBriefing} />
               </section>
 
               <section className="workload-section">
