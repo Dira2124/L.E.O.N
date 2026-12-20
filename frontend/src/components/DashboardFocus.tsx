@@ -9,6 +9,7 @@ type Event = { id:string; title:string; event_type:string; starts_at:string|null
 type Course = { id:string; course_code:string|null; title:string }
 
 type FreeWindow = { start:Date; end:Date }
+export type AcademicBriefingData = { loading:boolean; availableHours:string; nextOpening:string; priorities:string[]; recommendations:{id:string;title:string;when:string}[] }
 export function calculateAvailableTime(events:Event[], now:Date, days=7, bufferMinutes=15):FreeWindow[] {
   const windows:FreeWindow[]=[]
   const dateKey=(d:Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
@@ -71,7 +72,7 @@ export function scoreWorkItem(item:Omit<WorkItem,'score'|'reason'>, now:Date):Wo
   return {...item,score,reason}
 }
 
-export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }: { onOpenTasks:()=>void; onOpenCalendar:()=>void; onBriefingChange:(message:string)=>void }) {
+export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }: { onOpenTasks:()=>void; onOpenCalendar:()=>void; onBriefingChange:(briefing:AcademicBriefingData)=>void }) {
   const [tasks,setTasks]=useState<Task[]>([])
   const [assignments,setAssignments]=useState<Assignment[]>([])
   const [checklist,setChecklist]=useState<ChecklistItem[]>([])
@@ -123,12 +124,14 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
   const workloadLevel=(score:number)=>score>=90?'Immediate':score>=70?'High':score>=45?'Building':'On track'
   const recommendations=useMemo(()=>generateStudyRecommendations(workload,freeWindows),[workload,freeWindows])
   useEffect(()=>{
-    if(loading){onBriefingChange('I’m checking your calendar and academic workload now. I’ll give you a quick picture of what’s ahead in a moment.');return}
-    const hours=(availableMinutes/60).toFixed(1)
-    const opening=nextWindow?'Your next available study time is '+availabilityLabel(nextWindow.start)+' from '+nextWindow.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' to '+nextWindow.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'I couldn’t find a free study window in the next seven days.'
-    const priorities=workload.length? 'The work needing the most attention includes '+workload.slice(0,2).map(item=>item.title+' ('+item.reason.toLowerCase()+')').join(' and ')+'.':'You have no active tasks or assignments showing in your workload.'
-    const suggestion=recommendations.length?' Here are my suggested study sessions: '+recommendations.map(item=>item.title+' on '+availabilityLabel(item.start)+' from '+item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' to '+item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})).join('; ')+'. These are proposals only and have not been added to your calendar.':''
-    onBriefingChange('Here’s your academic snapshot: you have about '+hours+' hours of available study time over the next seven days. '+opening+' '+priorities+suggestion+' Let me know if you have any questions or want help planning your time.')
+    if(loading){onBriefingChange({loading:true,availableHours:'',nextOpening:'',priorities:[],recommendations:[]});return}
+    onBriefingChange({
+      loading:false,
+      availableHours:(availableMinutes/60).toFixed(1),
+      nextOpening:nextWindow?availabilityLabel(nextWindow.start)+' · '+nextWindow.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'–'+nextWindow.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'No free study window found in the next seven days',
+      priorities:workload.slice(0,2).map(item=>item.title+' · '+item.reason),
+      recommendations:recommendations.map(item=>({id:item.id,title:item.title,when:availabilityLabel(item.start)+' · '+item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'–'+item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}))
+    })
   },[loading,availableMinutes,nextWindow?.start.getTime(),nextWindow?.end.getTime(),workload.map(item=>item.id+item.reason).join('|'),recommendations.map(item=>item.id+item.start.getTime()).join('|'),onBriefingChange])
   return <aside className="dashboard-focus">
     <div className="focus-panel-heading"><div><span className="focus-kicker">YOUR ACADEMIC DAY</span><h2>In focus</h2></div><button className="focus-icon-button" onClick={()=>void load()} aria-label="Refresh schedule"><RefreshCw size={15}/></button></div>
