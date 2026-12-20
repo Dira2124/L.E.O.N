@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarDays, CheckCircle2, ExternalLink, LoaderCircle, Unplug } from 'lucide-react'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8001').replace(/\/+$/, '')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'https://l-e-o-n.onrender.com').replace(/\/+$/, '')
 
 export function GoogleCalendarSettings({ accessToken }: { accessToken: string }) {
   const [connected, setConnected] = useState(false)
