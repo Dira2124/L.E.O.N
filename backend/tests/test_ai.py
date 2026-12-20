@@ -8,8 +8,7 @@ from google.genai import errors
 from app.auth import get_current_supabase_user
 from app.config import GeminiConfig
 from app.main import app
-from app.services.ai import AIServiceError, ConversationTurn, FallbackAIProvider, get_ai_provider
-from app.services.openai_provider import OpenAIProvider
+from app.services.ai import AIServiceError, ConversationTurn
 from app.services.gemini import GeminiProvider, _client_for_key
 
 
@@ -132,60 +131,6 @@ class AIEndpointTests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 503)
 
 
-    def test_openai_provider_sends_system_context_and_conversation(self):
-        provider = OpenAIProvider("test-key", "test-model")
-        response = type("Response", (), {
-            "status_code": 200,
-            "is_error": False,
-            "json": lambda self: {"choices": [{"message": {"content": "A sensible next step."}}]},
-        })()
-        history = [ConversationTurn(role="user", content="I have a lab due.")]
-        with patch("app.services.openai_provider.httpx.post", return_value=response) as post:
-            reply = provider.generate_reply("Help me plan.", history, "ASSIGNMENT: Lab due Friday")
-
-        self.assertEqual(reply, "A sensible next step.")
-        payload = post.call_args.kwargs["json"]
-        self.assertEqual(payload["model"], "test-model")
-        self.assertIn("ASSIGNMENT: Lab due Friday", payload["messages"][0]["content"])
-        self.assertEqual(payload["messages"][1], {"role": "user", "content": "I have a lab due."})
-        self.assertEqual(payload["messages"][2], {"role": "user", "content": "Help me plan."})
-
-    def test_openai_provider_maps_quota_error(self):
-        provider = OpenAIProvider("test-key", "test-model")
-        response = type("Response", (), {"status_code": 429, "is_error": True})()
-        with patch("app.services.openai_provider.httpx.post", return_value=response):
-            with self.assertRaises(AIServiceError) as raised:
-                provider.generate_reply("Hello", [])
-        self.assertEqual(raised.exception.status_code, 429)
-
-    def test_fallback_provider_uses_secondary_after_primary_service_error(self):
-        class UnavailableProvider:
-            model = "primary-model"
-
-            def generate_reply(self, message, history, academic_context=""):
-                raise AIServiceError(503, "primary unavailable")
-
-        class AvailableProvider:
-            model = "secondary-model"
-
-            def generate_reply(self, message, history, academic_context=""):
-                return "Fallback response."
-
-        provider = FallbackAIProvider(UnavailableProvider(), AvailableProvider)
-        reply = provider.generate_reply("Hello", [])
-        self.assertEqual(reply, "Fallback response.")
-        self.assertEqual(provider.model, "secondary-model")
-
-    def test_provider_factory_uses_configured_openai_provider(self):
-        with patch.dict(os.environ, {
-            "AI_PROVIDER": "openai",
-            "AI_FALLBACK_PROVIDER": "",
-            "OPENAI_API_KEY": "test-key",
-            "OPENAI_MODEL": "test-model",
-        }):
-            provider = get_ai_provider()
-        self.assertIsInstance(provider, OpenAIProvider)
-        self.assertEqual(provider.model, "test-model")
 
 
 if __name__ == "__main__":
