@@ -5,7 +5,7 @@ import { getSupabaseClient } from '../lib/supabase'
 type Task = { id:string; title:string; status:string; priority:string; due_on:string|null; course_id:string|null }
 type Assignment = { id:string; title:string; status:string; due_at:string|null; due_on:string|null; course_id:string|null }
 type ChecklistItem = { assignment_id:string; is_completed:boolean }
-type Event = { id:string; title:string; event_type:string; starts_at:string|null; start_date:string|null; ends_at:string|null; end_date_exclusive:string|null }
+type Event = { id:string; title:string; event_type:string; starts_at:string|null; start_date:string|null; ends_at:string|null; end_date_exclusive:string|null; source_identifier:string|null }
 type Course = { id:string; course_code:string|null; title:string }
 
 type FreeWindow = { start:Date; end:Date }
@@ -88,7 +88,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
         db.from('tasks').select('id,title,status,priority,due_on,course_id').neq('status','completed').neq('status','cancelled'),
         db.from('assignments').select('id,title,status,due_at,due_on,course_id').not('status','in','(submitted,graded,cancelled)'),
         db.from('assignment_checklist_items').select('assignment_id,is_completed'),
-        db.from('calendar_events').select('id,title,event_type,starts_at,start_date,ends_at,end_date_exclusive').order('starts_at',{ascending:true,nullsFirst:false}),
+        db.from('calendar_events').select('id,title,event_type,starts_at,start_date,ends_at,end_date_exclusive,source_identifier').order('starts_at',{ascending:true,nullsFirst:false}),
         db.from('courses').select('id,course_code,title')
       ])
       for(const result of [t,a,p,e,c]) if(result.error) throw result.error
@@ -161,7 +161,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     return [...taskItems,...assignmentItems].sort((a,b)=>b.score-a.score||((a.due??'9999').localeCompare(b.due??'9999'))).slice(0,4)
   },[tasks,assignments,checklist,day])
   const workloadLevel=(score:number)=>score>=90?'Immediate':score>=70?'High':score>=45?'Building':'On track'
-  const recommendations=useMemo(()=>generateStudyRecommendations(workload,freeWindows),[workload,freeWindows])
+  const recommendations=useMemo(()=>generateStudyRecommendations(workload,freeWindows).filter(item=>!events.some(event=>event.source_identifier===item.kind.toLowerCase()+':'+item.id+':'+item.start.toISOString())),[workload,freeWindows,events])
   useEffect(()=>{
     if(loading){onBriefingChange({loading:true,availableHours:'',nextOpening:'',priorities:[],recommendations:[]});return}
     onBriefingChange({
