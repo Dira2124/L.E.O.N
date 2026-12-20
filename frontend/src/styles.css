@@ -1402,3 +1402,50 @@ body{background:#070d18}
 @keyframes leon-cinematic-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:640px){.leon-cinematic-wordmark{top:76%}.leon-cinematic-progress{left:16px;bottom:18px}.leon-cinematic-recreated .intro-skip{right:16px;bottom:15px}}
 @media(prefers-reduced-motion:reduce){.leon-cinematic-scene,.leon-cinematic-stars,.leon-cinematic-wordmark,.leon-cinematic-progress b{animation:none!important;transition:none!important}}
+
+
+/* LEON opening rebuilt from CSS, SVG geometry and generated particle fields only.
+   No Canva exports, screenshots, video frames or raster artwork are loaded. */
+.leon-code-cinema{background:#02040a;color:#f5f1e8}
+.leon-code-cinema .leon-cosmos{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#10213b 0%,#071020 35%,#02040a 78%);isolation:isolate}
+.leon-code-cinema .leon-nebula{position:absolute;inset:-35%;opacity:0;filter:blur(35px);mix-blend-mode:screen;transition:opacity 2s ease}
+.leon-code-cinema .leon-nebula-one{background:conic-gradient(from 20deg at 50% 50%,transparent 0 12%,rgba(35,91,155,.24) 17%,transparent 28%,rgba(47,103,166,.2) 39%,transparent 52%,rgba(201,169,106,.13) 68%,transparent 80%);animation:leon-nebula-turn 48s linear infinite}
+.leon-code-cinema .leon-nebula-two{background:radial-gradient(ellipse at 52% 50%,transparent 0 18%,rgba(38,94,160,.2) 24%,transparent 45%),conic-gradient(from 190deg at 50% 50%,transparent,rgba(115,157,206,.14),transparent 35%,rgba(201,169,106,.11),transparent 70%);animation:leon-nebula-turn 68s linear infinite reverse}
+.leon-code-cinema .leon-starfield{position:absolute;inset:-50%;background-repeat:repeat;pointer-events:none}
+.leon-code-cinema .leon-starfield-far{opacity:.45;background-image:radial-gradient(1px 1px at 17px 31px,#dbe9ff 50%,transparent 100%),radial-gradient(1px 1px at 91px 77px,#fff 50%,transparent 100%),radial-gradient(1px 1px at 153px 21px,#b5cce9 50%,transparent 100%);background-size:190px 140px;animation:leon-stars-drift 100s linear infinite}
+.leon-code-cinema .leon-starfield-near{opacity:.35;background-image:radial-gradient(1.5px 1.5px at 37px 57px,#fff 50%,transparent 100%),radial-gradient(2px 2px at 137px 111px,#d7c18e 50%,transparent 100%),radial-gradient(1px 1px at 211px 37px,#d9eaff 50%,transparent 100%);background-size:270px 190px;animation:leon-stars-drift 48s linear infinite reverse}
+.leon-code-cinema .leon-galaxy-core{position:absolute;left:50%;top:50%;width:min(28vw,330px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.08);opacity:0;background:radial-gradient(circle,#fff 0 1%,#d8e9ff 2%,rgba(83,143,207,.45) 5%,rgba(26,65,113,.18) 17%,transparent 68%);box-shadow:0 0 70px 24px rgba(75,135,201,.15);transition:opacity 2s ease,transform 6s cubic-bezier(.2,.65,.2,1)}
+.leon-code-cinema .leon-galaxy-arm{position:absolute;left:50%;top:50%;width:min(76vw,1050px);height:min(28vw,360px);border-radius:50%;border-top:1px solid rgba(167,198,235,.18);border-bottom:1px solid rgba(201,169,106,.12);opacity:0;filter:blur(1px);transform:translate(-50%,-50%) rotate(-22deg) scale(.2);transition:opacity 2s ease,transform 7s ease}
+.leon-code-cinema .leon-galaxy-arm-one{box-shadow:0 -30px 65px rgba(52,106,167,.16),0 35px 55px rgba(34,77,130,.13)}
+.leon-code-cinema .leon-galaxy-arm-two{transform:translate(-50%,-50%) rotate(28deg) scale(.2);border-color:rgba(128,169,218,.16)}
+.leon-code-cinema .leon-human-form{position:absolute;left:50%;top:48%;width:min(32vw,330px);height:min(70vh,620px);opacity:0;transform:translate(-50%,-46%) scale(.72);transition:opacity 2.2s ease,transform 5s cubic-bezier(.2,.65,.2,1);filter:drop-shadow(0 0 22px rgba(125,174,225,.3))}
+.leon-code-cinema .leon-human-form svg{width:100%;height:100%;overflow:visible}
+.leon-code-cinema .leon-human-form:after{content:"";position:absolute;inset:8% -70% 0;background:radial-gradient(ellipse at center,rgba(119,170,226,.18),transparent 64%);z-index:-1;filter:blur(28px)}
+.leon-code-cinema .leon-orbit{position:absolute;left:50%;top:46%;width:min(68vw,900px);height:min(20vw,250px);border:1px solid rgba(205,174,111,.0);border-radius:50%;transform:translate(-50%,-50%) rotate(-12deg) scale(.4);opacity:0;transition:opacity 2s ease,transform 5s ease}
+.leon-code-cinema .leon-orbit-a{border-color:rgba(213,185,130,.48);box-shadow:0 0 12px rgba(201,169,106,.1)}
+.leon-code-cinema .leon-orbit-b{width:min(82vw,1080px);height:min(29vw,340px);transform:translate(-50%,-50%) rotate(13deg) scale(.4);border-color:rgba(131,174,222,.28)}
+.leon-code-cinema .leon-orbit-c{width:min(48vw,620px);height:min(13vw,160px);transform:translate(-50%,-50%) rotate(72deg) scale(.4);border-color:rgba(213,185,130,.24)}
+.leon-code-cinema .leon-sunburst{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:#fff;opacity:0;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 18px 9px #fff,0 0 65px 30px rgba(139,190,245,.7),0 0 160px 80px rgba(73,128,194,.28)}
+.leon-code-cinema.leon-scene-galaxy .leon-nebula,.leon-code-cinema.leon-scene-awakening .leon-nebula,.leon-code-cinema.leon-scene-presence .leon-nebula,.leon-code-cinema.leon-scene-identity .leon-nebula,.leon-code-cinema.leon-scene-singularity .leon-nebula,.leon-code-cinema.leon-scene-expansion .leon-nebula,.leon-code-cinema.leon-scene-arrival .leon-nebula{opacity:1}
+.leon-code-cinema.leon-scene-galaxy .leon-galaxy-core,.leon-code-cinema.leon-scene-awakening .leon-galaxy-core,.leon-code-cinema.leon-scene-presence .leon-galaxy-core,.leon-code-cinema.leon-scene-identity .leon-galaxy-core{opacity:.85;transform:translate(-50%,-50%) scale(1)}
+.leon-code-cinema.leon-scene-galaxy .leon-galaxy-arm,.leon-code-cinema.leon-scene-awakening .leon-galaxy-arm,.leon-code-cinema.leon-scene-presence .leon-galaxy-arm,.leon-code-cinema.leon-scene-identity .leon-galaxy-arm{opacity:1;transform:translate(-50%,-50%) rotate(-22deg) scale(1)}
+.leon-code-cinema.leon-scene-galaxy .leon-galaxy-arm-two,.leon-code-cinema.leon-scene-awakening .leon-galaxy-arm-two,.leon-code-cinema.leon-scene-presence .leon-galaxy-arm-two,.leon-code-cinema.leon-scene-identity .leon-galaxy-arm-two{transform:translate(-50%,-50%) rotate(28deg) scale(1)}
+.leon-code-cinema.leon-scene-awakening .leon-human-form,.leon-code-cinema.leon-scene-presence .leon-human-form,.leon-code-cinema.leon-scene-identity .leon-human-form{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.leon-code-cinema.leon-scene-presence .leon-orbit,.leon-code-cinema.leon-scene-identity .leon-orbit{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+.leon-code-cinema.leon-scene-presence .leon-orbit-b,.leon-code-cinema.leon-scene-identity .leon-orbit-b{transform:translate(-50%,-50%) rotate(13deg) scale(1)}
+.leon-code-cinema.leon-scene-presence .leon-orbit-c,.leon-code-cinema.leon-scene-identity .leon-orbit-c{transform:translate(-50%,-50%) rotate(72deg) scale(1)}
+.leon-code-cinema.leon-scene-singularity .leon-human-form,.leon-code-cinema.leon-scene-singularity .leon-orbit,.leon-code-cinema.leon-scene-expansion .leon-human-form,.leon-code-cinema.leon-scene-expansion .leon-orbit{opacity:0;transform:translate(-50%,-50%) scale(2.5)}
+.leon-code-cinema.leon-scene-singularity .leon-sunburst,.leon-code-cinema.leon-scene-expansion .leon-sunburst{opacity:1;animation:leon-sun-expand 6.5s ease-in-out both}
+.leon-code-cinema.leon-scene-arrival .leon-sunburst{opacity:.3;transform:translate(-50%,-50%) scale(5)}
+.leon-code-wordmark{position:absolute;z-index:5;left:50%;top:76%;transform:translate(-50%,-50%);font:300 clamp(54px,10vw,132px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.34em;padding-left:.34em;color:#f2f0ea;text-shadow:0 0 34px rgba(201,215,239,.42);animation:leon-code-title-in 2.3s cubic-bezier(.2,.65,.2,1) both}
+.leon-code-subtitle{position:absolute;z-index:5;left:50%;top:86%;transform:translateX(-50%);width:90%;text-align:center;color:rgba(213,190,145,.88);font:500 clamp(8px,.9vw,11px) Inter,Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;animation:leon-code-title-in 2s .3s both}
+.leon-code-progress{position:absolute;z-index:8;left:28px;bottom:26px;display:flex;align-items:center;gap:12px;color:rgba(239,241,245,.65);font:9px Inter,Arial,sans-serif;letter-spacing:.13em}
+.leon-code-progress i{display:block;width:94px;height:1px;background:rgba(255,255,255,.22);overflow:hidden}
+.leon-code-progress b{display:block;height:100%;width:100%;background:#c9a96a;transform-origin:left;animation:leon-code-progress linear both}
+@keyframes leon-code-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes leon-code-title-in{from{opacity:0;filter:blur(14px);letter-spacing:.6em}to{opacity:1;filter:blur(0);letter-spacing:.34em}}
+@keyframes leon-nebula-turn{to{transform:rotate(360deg)}}
+@keyframes leon-stars-drift{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,1%,0)}}
+@keyframes leon-sun-expand{0%{transform:translate(-50%,-50%) scale(.2);filter:brightness(1)}35%{transform:translate(-50%,-50%) scale(12);filter:brightness(1.8)}100%{transform:translate(-50%,-50%) scale(2);filter:brightness(1)}}
+@media(max-width:640px){.leon-code-wordmark{top:74%;font-size:clamp(44px,12vw,78px)}.leon-code-subtitle{top:85%;letter-spacing:.13em}.leon-code-progress{left:16px;bottom:17px}.leon-code-cinema .leon-human-form{width:54vw;height:58vh}}
+@media(prefers-reduced-motion:reduce){.leon-code-cinema *{animation:none!important;transition:none!important}}
