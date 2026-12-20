@@ -5,6 +5,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import RedirectResponse
+import httpx
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -211,3 +212,38 @@ def api_root():
         "ai_connected": True,
         "academic_read_access": True,
     }
+
+
+@app.delete("/api/account")
+async def delete_account(user: dict = Depends(get_current_supabase_user)):
+    """Permanently delete the authenticated user's Supabase Auth account."""
+    project_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    service_role_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not project_url or not service_role_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Account deletion is not configured. Please contact LEON support.",
+        )
+
+    user_id = user.get("sub")
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.delete(
+                f"{project_url}/auth/v1/admin/users/{user_id}",
+                headers={
+                    "apikey": service_role_key,
+                    "Authorization": f"Bearer {service_role_key}",
+                },
+            )
+        if response.status_code not in (200, 204):
+            raise HTTPException(
+                status_code=502,
+                detail="Supabase could not delete this account. Please try again later.",
+            )
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Account deletion is temporarily unavailable. Please try again later.",
+        ) from None
+
+    return {"deleted": True}
