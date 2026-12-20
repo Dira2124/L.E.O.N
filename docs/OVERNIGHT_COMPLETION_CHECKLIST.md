@@ -31,9 +31,9 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [x] Google Calendar connection/import foundation.
 - [x] Manual ICS calendar import.
 - [ ] Verify Google OAuth configuration and full sync lifecycle.
-- [ ] Waterloo LEARN connector research and implementation (official integration research documented; implementation blocked on Waterloo-approved student API/OAuth registration, scopes and credentials).
-- [ ] Crowdmark connector research and implementation (official integration research documented; student-facing API access is unconfirmed, and current documented LTI flow is institution/LMS-launched).
-- [ ] Safe source identity, deduplication, update and disconnect behavior for each connector (design documented; implementation follows approval and API contract discovery).
+- [ ] Waterloo LEARN connector (research documented; read-only Chrome companion prototype committed under `integrations/learn-companion/`; live-session verification and LEON import preview remain).
+- [ ] Crowdmark connector research and implementation (student-session approach observed in WATnow, but LEON must independently validate access, endpoint behavior, and terms before implementation).
+- [ ] Safe source identity, deduplication, update and disconnect behavior for each connector (LEARN export schema established; import preview, idempotent writes, change approval and disconnect behavior remain).
 
 ## E. Intelligence reliability and model independence
 - [x] Gemini provider and conversational academic context.
