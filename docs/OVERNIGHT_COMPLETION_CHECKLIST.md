@@ -39,7 +39,8 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 ## E. Intelligence reliability and model independence
 - [x] Gemini provider and conversational academic context.
 - [x] Gemini chat and conversational academic context remain the only AI provider in the current release; alternative providers and failover are deferred.
-- [ ] Structured tool/action permissions and confirmation flow.
+- [x] Calendar category domains and assignment assessment types added through a versioned migration; bounded academic context now exposes record and classification IDs to Gemini.
+- [ ] Structured tool/action permissions and confirmation flow (classification schema and Gemini context vocabulary added; typed proposal contract, UI approval and execution still pending).
 - [ ] Evaluation scenarios for academic answers, planning, deadlines and unsafe/ambiguous requests.
 - [ ] Regression tests for context retrieval, ownership and tool authorization.
 
