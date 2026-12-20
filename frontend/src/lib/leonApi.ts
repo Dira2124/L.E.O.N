@@ -15,7 +15,7 @@ export class LeonApiError extends Error {
   }
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'https://l-e-o-n.onrender.com')
   .replace(/\/+$/, '')
 
 export async function sendLeonMessage(
