@@ -960,3 +960,13 @@ body{background:#070d18}
   .app-shell .desktop-home-content .focus-event{padding:4px 0}
   .app-shell .desktop-home-content .focus-privacy{padding-top:5px;font-size:8px}
 }
+
+
+/* Seven-day calendar availability summary */
+.focus-availability{display:grid;gap:5px;padding:10px 11px;border:1px solid rgba(201,169,106,.17);border-radius:10px;background:rgba(201,169,106,.045)}
+.focus-availability>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.focus-availability-kicker{color:#c9a96a;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.focus-availability>div strong{color:#f2f0ea;font:500 16px 'Cormorant Garamond',Georgia,serif;white-space:nowrap}
+.focus-availability p,.focus-availability small{margin:0;color:#aab5c8;font:9px/1.45 Inter,Arial,sans-serif}
+.focus-availability small{color:#77879c}
+@media(max-width:760px){.desktop-home-content .focus-availability{padding:7px 9px;gap:3px}.desktop-home-content .focus-availability>div strong{font-size:14px}.desktop-home-content .focus-availability p,.desktop-home-content .focus-availability small{font-size:8px}}
