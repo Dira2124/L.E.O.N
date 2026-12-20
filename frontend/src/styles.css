@@ -1022,3 +1022,22 @@ body{background:#070d18}
     -webkit-overflow-scrolling:touch;
   }
 }
+
+
+/* Explainable, conflict-aware study session suggestions. */
+.focus-suggestion-tag{color:#c9a96a;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.focus-recommendations{display:grid;gap:7px}
+.focus-recommendation{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid rgba(188,203,226,.08)}
+.focus-recommendation-time{display:grid;gap:3px}
+.focus-recommendation-time strong{color:#e8d6ad;font:500 10px Inter,Arial,sans-serif}
+.focus-recommendation-time span{color:#9ba9bc;font:9px 'DM Mono',monospace}
+.focus-recommendation-detail{display:grid;gap:3px;min-width:0}
+.focus-recommendation-detail strong{color:#f0eee8;font:500 10px Inter,Arial,sans-serif;overflow-wrap:anywhere}
+.focus-recommendation-detail small{color:#9ba9bc;font:9px/1.45 Inter,Arial,sans-serif}
+.focus-recommendation-note{margin:0;color:#77879c;font:8px/1.5 Inter,Arial,sans-serif}
+@media(max-width:760px){
+ .desktop-home-content .focus-recommendation{grid-template-columns:1fr;gap:4px;padding:6px 0}
+ .desktop-home-content .focus-recommendation-time{display:flex;gap:8px;align-items:baseline}
+ .desktop-home-content .focus-recommendation-detail strong{font-size:9px}
+ .desktop-home-content .focus-recommendation-detail small{font-size:8px}
+}
