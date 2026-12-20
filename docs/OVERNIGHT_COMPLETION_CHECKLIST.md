@@ -22,9 +22,9 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 
 ## C. Proactive intelligence
 - [ ] Scheduled background checks for upcoming/changed deadlines and overdue work.
-- [ ] Detection of relevant changes without duplicate alerts.
-- [ ] In-app notification inbox and read/dismiss states.
-- [ ] Configurable reminder lead times and quiet hours.
+- [x] Notification-level deduplication enforced by a unique per-user source key; automated change detection remains pending.
+- [x] In-app notification inbox with unread/read/dismiss states.
+- [x] Configurable reminder lead times and quiet hours (preferences persistence verified; scheduler enforcement remains pending).
 - [ ] Permission gates for every consequential action.
 
 ## D. University integrations
