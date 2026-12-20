@@ -99,7 +99,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = useCallback(async (email: string, password: string): Promise<SignUpResult> => {
     if (!supabase) throw new Error(supabaseConfigError ?? 'Supabase is not configured.')
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password })
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin },
+      })
       if (error) throw error
       if (data.user?.identities?.length === 0) return 'possible_duplicate'
       return data.session ? 'signed_in' : 'confirmation_required'
