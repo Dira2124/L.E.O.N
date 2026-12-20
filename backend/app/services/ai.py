@@ -42,7 +42,9 @@ class FallbackAIProvider:
         academic_context: str = "",
     ) -> str:
         try:
-            return self.primary.generate_reply(message, history, academic_context)
+            reply = self.primary.generate_reply(message, history, academic_context)
+            self.model = self.primary.model
+            return reply
         except AIServiceError as error:
             if error.status_code not in {429, 502, 503, 504}:
                 raise
