@@ -74,7 +74,7 @@ function App() {
   const [listening, setListening] = useState(false)
   const [voiceError, setVoiceError] = useState('')
   const [speechPaused, setSpeechPaused] = useState(false)
-  const [voiceName, setVoiceName] = useState('')
+  const [voiceName, setVoiceName] = useState(() => localStorage.getItem('leon-reading-voice') ?? 'Google UK English Male')
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([])
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const dictationBaseRef = useRef('')
@@ -115,6 +115,8 @@ function App() {
     const clock = window.setInterval(() => setClockNow(new Date()), 30_000)
     return () => window.clearInterval(clock)
   }, [])
+
+  useEffect(() => { localStorage.setItem('leon-reading-voice', voiceName) }, [voiceName])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -473,7 +475,6 @@ function App() {
                   {voiceError && <p className="voice-feedback" role="status">{voiceError}</p>}
                   {listening && <p className="voice-feedback voice-live">Listening. Your words will appear in the message field for review.</p>}
                   {availableVoices.length > 0 && <div className="voice-settings-row"><label htmlFor="leon-voice-select">Reading voice</label><select id="leon-voice-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><button type="button" onClick={toggleSpeechPause} disabled={!window.speechSynthesis?.speaking} aria-label={speechPaused ? 'Resume speech' : 'Pause speech'}>{speechPaused ? <Play size={14}/> : <Pause size={14}/>}</button><button type="button" onClick={stopSpeech} aria-label="Stop speech"><Square size={13}/></button></div>}
-                  <div className="leon-footer"><span>ENTER TO SEND</span><span className="footer-divider">·</span><span>PRIVATE ACADEMIC READ ACCESS ENABLED</span></div>
                 </div>
                 <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} onBriefingChange={updateAcademicBriefing} />
               </section>
@@ -529,6 +530,7 @@ function App() {
               {accents.map(color => <button key={color.value} className={`accent-swatch ${accent.toLowerCase() === color.value ? 'selected' : ''}`} style={{ '--swatch': color.value } as CSSProperties} onClick={() => setAccent(color.value)} aria-label={`${color.name} accent`} aria-pressed={accent.toLowerCase() === color.value}/>)}
               <label className="custom-accent" title="Choose a custom accent color"><input type="color" value={accent} onChange={event => setAccent(event.target.value)} aria-label="Choose custom accent color"/><span>Custom</span></label>
             </div></div>
+            <div className="settings-group"><span className="settings-label">READING VOICE</span><label className="settings-select-label" htmlFor="settings-reading-voice">Choose LEON’s voice</label><select id="settings-reading-voice" className="settings-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Browser default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><p className="settings-footnote">Google UK English Male is the default when that voice is installed in your browser. Available voices depend on your device.</p></div>
             <div className="settings-group"><span className="settings-label">LEON INTRODUCTION</span><button className="theme-option" onClick={() => { setSettingsOpen(false); sessionStorage.removeItem('leon-intro-seen'); setIntroVisible(true) }}><Sparkles size={16}/> Replay cinematic introduction</button><p className="settings-footnote">Learning Engine for Organization and Navigation.</p></div>
             <p className="settings-footnote">Your preferences are saved on this device.</p>
           </section>
