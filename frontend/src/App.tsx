@@ -425,16 +425,11 @@ function App() {
         <div className={`content ${active === 'Overview' ? 'desktop-home-content' : ''}`}>
           {active === 'Overview' && (
             <>
-              <section className="welcome-row dashboard-welcome">
-                <div><div className="eyebrow">YOUR ACADEMIC SPACE</div><h1>Clarity for what comes next.</h1></div>
-              </section>
-
               <section className={`command-stage leon-stage ${chat.length > 0 ? 'has-conversation' : ''}`} aria-labelledby="leon-heading">
                 <div className="command-copy">
                   
-                  <div className={`leon-heading-row ${chat.length > 0 ? 'intro-dismissed' : ''}`}>
-                    <div className="leon-first-welcome"><h2 id="leon-heading">I’m LEON.<br/><em>Let’s think clearly.</em></h2>
-                      <p>I’m here to help you reason through what’s next. Tell me what’s on your mind.</p></div>
+                  <div className="conversation-toolbar">
+                    <span className="conversation-label"><Sparkles size={14}/> YOUR CONVERSATION</span>
                     <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
                   </div>
                   <div className="leon-transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with LEON">
