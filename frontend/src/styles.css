@@ -548,7 +548,7 @@ body{background:#070d18}
 .sidebar .dock-settings:focus-visible,.sidebar .nav-item:focus-visible,.desktop-menu-button:focus-visible{outline:2px solid #c9a96a;outline-offset:3px}
 @media(max-width:760px){
   .desktop-topbar{height:66px;min-height:66px;padding:0 16px}
-  .desktop-home-content{height:auto;min-height:calc(100dvh - 66px);padding:14px 14px 24px!important;overflow:visible}
+  .desktop-home-content{height:calc(100dvh - 66px);min-height:0;padding:14px 14px 24px!important;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:rgba(201,169,106,.35) transparent}
   .desktop-home-content>.leon-stage{flex:initial;height:auto;min-height:620px;align-items:flex-start}
   .desktop-home-content .command-copy{width:100%;padding:25px 20px;z-index:3}
   .desktop-home-content .assistant-visual{width:76%;height:55%;right:-5%;bottom:0;top:auto;opacity:.26}
