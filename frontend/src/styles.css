@@ -230,7 +230,7 @@ nav{display:grid;gap:4px}
 .leon-welcome{display:flex;align-items:flex-start;gap:10px;border-left:1px solid color-mix(in srgb,var(--accent) 45%,transparent);padding:11px 13px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));color:var(--accent)}
 .leon-welcome p{font-size:10px;line-height:1.6;color:var(--muted);margin:0}
 .leon-welcome svg{flex:0 0 auto;margin-top:1px}
-.chat-turn{max-width:92%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.chat-turn{align-self:start;justify-self:start;width:fit-content;max-width:92%;height:max-content;min-height:0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--surface) 85%,transparent)}
 .chat-turn.user{justify-self:end;border-color:color-mix(in srgb,var(--accent) 25%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 .chat-turn.sending{opacity:.7}
 .chat-turn.failed{border-color:color-mix(in srgb,#dc9872 45%,var(--line))}
