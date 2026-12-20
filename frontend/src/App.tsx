@@ -553,6 +553,39 @@ function App() {
                 </div></div>
                 <div className="settings-group"><span className="settings-label">READING VOICE</span><label className="settings-select-label" htmlFor="settings-reading-voice">Choose LEON’s voice</label><div className="settings-voice-controls"><select id="settings-reading-voice" className="settings-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Browser default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><button type="button" className="icon-button" onClick={toggleSpeechPause} disabled={!window.speechSynthesis?.speaking} aria-label={speechPaused ? 'Resume speech' : 'Pause speech'}>{speechPaused ? <Play size={15}/> : <Pause size={15}/>}</button><button type="button" className="icon-button" onClick={stopSpeech} disabled={!window.speechSynthesis?.speaking} aria-label="Stop reading"><Square size={14}/></button></div><p className="settings-footnote">Google UK English Male is the default when that voice is installed in your browser. Available voices depend on your device.</p></div>
                 <div className="settings-group"><span className="settings-label">LEON INTRODUCTION</span><button className="theme-option" onClick={() => { sessionStorage.removeItem('leon-intro-seen'); setIntroVisible(true) }}><Sparkles size={16}/> Replay cinematic introduction</button><p className="settings-footnote">Learning Engine for Organization and Navigation.</p></div>
+                <section className="settings-group settings-data-transparency" aria-labelledby="settings-data-title">
+                  <span className="settings-label">YOUR PRIVACY</span>
+                  <h2 id="settings-data-title">Your data, explained</h2>
+                  <p>LEON uses information you choose to provide to run your academic workspace. We do not sell your personal information, and we do not use it to serve you targeted ads.</p>
+                  <div className="settings-data-block">
+                    <h3>What LEON handles</h3>
+                    <ul>
+                      <li><strong>Account details:</strong> your email address and authentication information, managed through Supabase.</li>
+                      <li><strong>Academic workspace:</strong> courses, assignments, tasks, calendar events, reminders, follow-ups, and preferences you add.</li>
+                      <li><strong>Files you choose to upload:</strong> course outlines are read by LEON to extract course and schedule details. The extraction endpoint processes the file for that request and does not save the uploaded file as a stored LEON record.</li>
+                      <li><strong>AI conversations:</strong> the messages you send and a limited snapshot of relevant academic records may be sent to Google Gemini to produce a response.</li>
+                      <li><strong>Imported calendar details:</strong> events from calendar files you choose to import are stored in your LEON calendar. Google Calendar connection is currently unavailable in the app.</li>
+                    </ul>
+                  </div>
+                  <div className="settings-data-block">
+                    <h3>What we do not ask you for</h3>
+                    <p>LEON is not designed to request government identification numbers, financial account details, precise location history, biometric identifiers, medical records, or other sensitive personal details. We do not need those details to provide academic planning.</p>
+                    <p>Some fields, such as task descriptions, calendar notes, and AI messages, accept free text. If you choose to type sensitive information into them, it may be processed as described here. Please don't enter information you don't want LEON or its service providers to process.</p>
+                  </div>
+                  <div className="settings-data-block">
+                    <h3>Where information goes</h3>
+                    <p>Supabase provides account authentication and database storage. Render hosts LEON's backend, and Vercel hosts the web app. When you use AI chat, your message and relevant academic context are sent to Google's Gemini API. These providers process information to deliver their services under their own applicable terms and policies.</p>
+                  </div>
+                  <div className="settings-data-block">
+                    <h3>What we use it for</h3>
+                    <p>Only to sign you in, save and display your workspace, organize your academic schedule, provide the features you request, and maintain and secure LEON. LEON does not sell your personal information.</p>
+                  </div>
+                  <div className="settings-data-block">
+                    <h3>Your choices and deletion</h3>
+                    <p>You choose what academic information to add and whether to use AI chat or import a calendar. You can delete individual records in the app where those controls are available. You can permanently delete your account in this Settings page. Account deletion removes your Supabase Auth account and associated user-linked database records through cascading deletion. Limited copies may remain temporarily in provider backups or logs under their retention practices, or where required by law.</p>
+                  </div>
+                  <a className="settings-data-policy-link" href="/privacy-policy.html" target="_blank" rel="noreferrer">Read the full Privacy Policy</a>
+                </section>
                 <div className="settings-group settings-legal"><span className="settings-label">LEGAL & PRIVACY</span><div><a href="/privacy-policy.html" target="_blank" rel="noreferrer">Privacy policy</a><a href="/terms-of-service.html" target="_blank" rel="noreferrer">Terms of service</a><a href="/about.html" target="_blank" rel="noreferrer">About LEON</a></div></div>
                 <div className="settings-group settings-danger-zone">
                   <span className="settings-label">ACCOUNT</span><h2>Delete account</h2>
