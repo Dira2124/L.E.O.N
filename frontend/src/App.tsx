@@ -363,7 +363,7 @@ function App() {
     }
   }
 
-  const nav: { label: NavItem; icon: typeof LayoutDashboard }[] = [
+  const nav: { label: NavItem; icon: typeof Sparkles }[] = [
     { label: 'Overview', icon: Sparkles },
     { label: 'Calendar', icon: CalendarDays },
     { label: 'My tasks', icon: ListTodo },
