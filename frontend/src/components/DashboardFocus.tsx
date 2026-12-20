@@ -36,6 +36,25 @@ export function calculateAvailableTime(events:Event[], now:Date, days=7, bufferM
 }
 type WorkItem = { id:string; title:string; kind:'Task'|'Assignment'; priority:string; due:string|null; course_id:string|null; remaining:number; score:number; reason:string }
 
+type StudyRecommendation = { id:string; title:string; kind:'Task'|'Assignment'; start:Date; end:Date; reason:string }
+export function generateStudyRecommendations(workload:WorkItem[], windows:FreeWindow[], sessionMinutes=60, limit=3):StudyRecommendation[] {
+  const recommendations:StudyRecommendation[]=[]
+  const slots=windows.map(window=>({start:new Date(window.start),end:new Date(window.end)}))
+  for(const item of workload){
+    if(recommendations.length>=limit)break
+    const slot=slots.find(candidate=>candidate.end.getTime()-candidate.start.getTime()>=30*60000)
+    if(!slot)break
+    const duration=Math.min(sessionMinutes,Math.floor((slot.end.getTime()-slot.start.getTime())/60000))
+    if(duration<30)continue
+    const start=new Date(slot.start)
+    const end=new Date(start.getTime()+duration*60000)
+    const reason=item.reason==='No due date'?'Build steady progress on this '+item.kind.toLowerCase()+'.':item.reason+'; start with focused progress while time is available.'
+    recommendations.push({id:item.id,title:item.title,kind:item.kind,start,end,reason})
+    slot.start=new Date(end.getTime()+15*60000)
+  }
+  return recommendations
+}
+
 function dateOnly(value:string, now:Date):number {
   const target=new Date(value+'T00:00:00')
   const today=new Date(now.getFullYear(),now.getMonth(),now.getDate())
@@ -102,6 +121,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     return [...taskItems,...assignmentItems].sort((a,b)=>b.score-a.score||((a.due??'9999').localeCompare(b.due??'9999'))).slice(0,4)
   },[tasks,assignments,checklist,day])
   const workloadLevel=(score:number)=>score>=90?'Immediate':score>=70?'High':score>=45?'Building':'On track'
+  const recommendations=useMemo(()=>generateStudyRecommendations(workload,freeWindows),[workload,freeWindows])
   useEffect(()=>{
     if(loading){onBriefingChange('I’m checking your calendar and academic workload now. I’ll give you a quick picture of what’s ahead in a moment.');return}
     const hours=(availableMinutes/60).toFixed(1)
@@ -116,6 +136,10 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     <section className="focus-section"><div className="focus-section-title"><span><Gauge size={15}/> Workload signal</span><button onClick={onOpenTasks}>Manage work</button></div>
       {loading?<p className="focus-empty">Assessing your workload…</p>:workload.length===0?<p className="focus-empty">No active work to assess.</p>:<div className="focus-workload-list">{workload.slice(0,2).map(item=><article className="focus-workload-item" key={item.kind+item.id}><div className="focus-workload-top"><strong>{item.title}</strong><span className={'focus-workload-level '+(item.score>=70?'high':'')}>{workloadLevel(item.score)}</span></div><div className="focus-workload-meta"><span>{item.kind} · {courseName(item.course_id)}</span><span>{item.reason}</span></div><div className="focus-workload-track"><span style={{width:item.score+'%'}}/></div></article>)}</div>}
       <p className="focus-workload-note">Priority is calculated from deadline proximity, task priority and remaining checklist work.</p>
+    </section>
+    <section className="focus-section"><div className="focus-section-title"><span><Clock3 size={15}/> Suggested study sessions</span><span className="focus-suggestion-tag">PROPOSED</span></div>
+      {loading?<p className="focus-empty">Finding a clear study window…</p>:recommendations.length===0?<p className="focus-empty">No suitable study sessions found in your current availability.</p>:<div className="focus-recommendations">{recommendations.map(item=><article className="focus-recommendation" key={item.id}><div className="focus-recommendation-time"><strong>{item.start.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</strong><span>{item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}–{item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div><div className="focus-recommendation-detail"><strong>{item.title}</strong><small>{item.kind} · {item.reason}</small></div></article>)}</div>}
+      <p className="focus-recommendation-note">Suggestions use open calendar windows and 15-minute spacing. Nothing is added to your calendar.</p>
     </section>
     <section className="focus-section"><div className="focus-section-title"><span><ListTodo size={15}/> My tasks</span><button onClick={onOpenTasks}>View all</button></div>
       {loading?<p className="focus-empty">Loading your tasks…</p>:tasks.length===0?<p className="focus-empty">You're all caught up. No open tasks.</p>:<div className="focus-task-list">{tasks.slice(0,1).map(task=><article className="focus-task" key={task.id}><button onClick={()=>void complete(task.id)} aria-label={'Complete '+task.title}><Check size={13}/></button><div><strong>{task.title}</strong><small>{courseName(task.course_id)} · {dateLabel(task.due_on)}</small></div><span className={'focus-priority '+task.priority}>{task.priority}</span></article>)}</div>}
