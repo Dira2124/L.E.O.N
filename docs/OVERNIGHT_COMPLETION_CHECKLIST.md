@@ -38,7 +38,7 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 
 ## E. Intelligence reliability and model independence
 - [x] Gemini provider and conversational academic context.
-- [ ] Provider-neutral configuration, OpenAI second provider and optional failover implemented; regression tests added, but local test execution and live-provider verification remain pending.
+- [x] Gemini chat and conversational academic context remain the only AI provider in the current release; alternative providers and failover are deferred.
 - [ ] Structured tool/action permissions and confirmation flow.
 - [ ] Evaluation scenarios for academic answers, planning, deadlines and unsafe/ambiguous requests.
 - [ ] Regression tests for context retrieval, ownership and tool authorization.
