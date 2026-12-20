@@ -16,7 +16,7 @@ import { NotificationsPage } from './components/NotificationsPage'
 import { getSupabaseClient } from './lib/supabase'
 import './academic.css'
 
-type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses' | 'Follow-ups' | 'Notifications'
+type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses' | 'Follow-ups' | 'Notifications' | 'Settings'
 type Theme = 'system' | 'light' | 'dark'
 type SpeechRecognitionAlternativeLike = { transcript: string }
 type SpeechRecognitionResultLike = { 0: SpeechRecognitionAlternativeLike; isFinal: boolean }
@@ -87,7 +87,9 @@ function App() {
   const [chatError, setChatError] = useState<LeonApiError | null>(null)
   const [mobileNav, setMobileNav] = useState(false)
   const [clockNow, setClockNow] = useState(() => new Date())
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [deleteConfirmation, setDeleteConfirmation] = useState('')
+  const [deleteError, setDeleteError] = useState('')
+  const [deletingAccount, setDeletingAccount] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const chatEndRef = useRef<HTMLDivElement>(null)
   const messageInputRef = useRef<HTMLInputElement>(null)
@@ -360,6 +362,23 @@ function App() {
     messageInputRef.current?.focus()
   }
 
+  async function handleDeleteAccount() {
+    if (deleteConfirmation !== 'DELETE' || !session?.access_token) return
+    setDeletingAccount(true)
+    setDeleteError('')
+    try {
+      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000').replace(/\\/+$/, '')
+      const response = await fetch(`${apiBaseUrl}/api/account`, { method: 'DELETE', headers: { Authorization: `Bearer ${session.access_token}` } })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(typeof payload.detail === 'string' ? payload.detail : 'Account deletion could not be completed.')
+      await signOut()
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Account deletion could not be completed. Please try again.')
+    } finally {
+      setDeletingAccount(false)
+    }
+  }
+
   async function handleSignOut() {
     setLogoutError('')
     try {
@@ -375,6 +394,7 @@ function App() {
     { label: 'My tasks', icon: ListTodo },
     { label: 'Courses', icon: GraduationCap },
     { label: 'Follow-ups', icon: BellRing },
+    { label: 'Settings', icon: Settings },
   ]
 
   if (loading) {
@@ -402,7 +422,7 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-note"><Sparkles size={15}/><p>Think clearly.<br/><strong>Move with intention.</strong></p></div>
-          <button className="nav-item settings-link" onClick={() => setSettingsOpen(true)} aria-label="Open settings"><Settings size={17}/><span>Settings</span></button>
+          <button className="nav-item settings-link" onClick={() => { setActive('Settings'); setMobileNav(false); setDeleteConfirmation(''); setDeleteError('') }} aria-label="Open settings"><Settings size={17}/><span>Settings</span></button>
           <button className="nav-item signout-link" onClick={() => void handleSignOut()}><LogOut size={17}/><span>Sign out</span></button>
           {logoutError && <p className="logout-error" role="alert">{logoutError}</p>}
           <div className="profile"><div className="avatar">{user.email?.slice(0, 1).toUpperCase() ?? 'S'}</div><div><strong>{user.email ?? 'Student account'}</strong><small>Personal workspace</small></div></div>
@@ -541,7 +561,32 @@ function App() {
             <p className="settings-footnote">Your preferences are saved on this device.</p>
           </section>
         </div>
-      )}
+      )}          {active === 'Settings' && (
+            <section className="settings-page" aria-labelledby="settings-title">
+              <div className="settings-page-inner">
+                <div className="settings-heading"><div><div className="eyebrow">PERSONALIZE YOUR SPACE</div><h1 id="settings-title">Settings</h1><p className="settings-page-intro">Manage how LEON looks, sounds, and works for you.</p></div></div>
+                <div className="settings-group"><span className="settings-label">COLOR MODE</span><div className="theme-options">
+                  {([{ value: 'system', label: 'System', icon: Command }, { value: 'light', label: 'Light', icon: Sun }, { value: 'dark', label: 'Dark', icon: Moon }] as const).map(({ value, label, icon: Icon }) => <button key={value} className={`theme-option ${theme === value ? 'selected' : ''}`} onClick={() => setTheme(value)} aria-pressed={theme === value}><Icon size={16}/>{label}</button>)}
+                </div></div>
+                <div className="settings-group"><span className="settings-label">ACCENT COLOR</span><div className="accent-options">
+                  {accents.map(color => <button key={color.value} className={`accent-swatch ${accent.toLowerCase() === color.value ? 'selected' : ''}`} style={{ '--swatch': color.value } as CSSProperties} onClick={() => setAccent(color.value)} aria-label={`${color.name} accent`} aria-pressed={accent.toLowerCase() === color.value}/>)}
+                  <label className="custom-accent" title="Choose a custom accent color"><input type="color" value={accent} onChange={event => setAccent(event.target.value)} aria-label="Choose custom accent color"/><span>Custom</span></label>
+                </div></div>
+                <div className="settings-group"><span className="settings-label">READING VOICE</span><label className="settings-select-label" htmlFor="settings-reading-voice">Choose LEON’s voice</label><div className="settings-voice-controls"><select id="settings-reading-voice" className="settings-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Browser default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><button type="button" className="icon-button" onClick={toggleSpeechPause} disabled={!window.speechSynthesis?.speaking} aria-label={speechPaused ? 'Resume speech' : 'Pause speech'}>{speechPaused ? <Play size={15}/> : <Pause size={15}/>}</button><button type="button" className="icon-button" onClick={stopSpeech} disabled={!window.speechSynthesis?.speaking} aria-label="Stop reading"><Square size={14}/></button></div><p className="settings-footnote">Google UK English Male is the default when that voice is installed in your browser. Available voices depend on your device.</p></div>
+                <div className="settings-group"><span className="settings-label">LEON INTRODUCTION</span><button className="theme-option" onClick={() => { sessionStorage.removeItem('leon-intro-seen'); setIntroVisible(true) }}><Sparkles size={16}/> Replay cinematic introduction</button><p className="settings-footnote">Learning Engine for Organization and Navigation.</p></div>
+                <div className="settings-group settings-legal"><span className="settings-label">LEGAL & PRIVACY</span><div><a href="/privacy-policy.html" target="_blank" rel="noreferrer">Privacy policy</a><a href="/terms-of-service.html" target="_blank" rel="noreferrer">Terms of service</a><a href="/about.html" target="_blank" rel="noreferrer">About LEON</a></div></div>
+                <div className="settings-group settings-danger-zone">
+                  <span className="settings-label">ACCOUNT</span><h2>Delete account</h2>
+                  <p>This permanently deletes your LEON sign-in account. This action cannot be undone. Type <strong>DELETE</strong> to confirm.</p>
+                  <input className="settings-delete-input" value={deleteConfirmation} onChange={event => setDeleteConfirmation(event.target.value)} placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm account deletion" autoComplete="off"/>
+                  {deleteError && <p className="settings-delete-error" role="alert">{deleteError}</p>}
+                  <button className="settings-delete-button" type="button" disabled={deleteConfirmation !== 'DELETE' || deletingAccount} onClick={() => void handleDeleteAccount()}>{deletingAccount ? 'Deleting account…' : 'Permanently delete account'}</button>
+                </div>
+                <p className="settings-footnote">Your appearance and voice preferences are saved on this device.</p>
+              </div>
+            </section>
+          )}
+
     </div>
   )
 }
