@@ -11,7 +11,7 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [x] Checklist item status, due dates, ordering and completion timestamps.
 - [x] Automatic assignment progress percentage derived from checklist completion.
 - [x] Follow-up records linked to assignments, with due dates and completion state.
-- [x] Cross-assignment follow-up queue with open, completed, dismissed and reopen actions (implementation committed; manual verification pending).\n- [x] Per-user reminder preferences for enablement, lead time and quiet hours (stored configuration only; scheduled delivery is tracked in Section C).
+- [x] Cross-assignment follow-up queue with open, completed, dismissed and reopen actions (manually verified).\n- [x] Per-user reminder preferences for enablement, lead time and quiet hours (saving and loading manually verified; scheduled delivery is tracked in Section C).
 
 ## B. Planning and scheduling intelligence
 - [ ] Deterministic workload and urgency scoring.
