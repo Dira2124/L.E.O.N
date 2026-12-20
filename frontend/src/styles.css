@@ -881,3 +881,17 @@ body{background:#070d18}
 @media(max-width:760px){
   .app-shell .desktop-topbar{min-height:60px;height:60px;padding:0 16px;background:#080d18}
 }
+
+
+/* Deterministic workload and urgency signal */
+.focus-workload-list{display:grid;gap:11px}
+.focus-workload-item{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid rgba(188,203,226,.07)}
+.focus-workload-top,.focus-workload-meta{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0}
+.focus-workload-top strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0eee8;font:500 11px Inter,Arial,sans-serif}
+.focus-workload-level{flex:0 0 auto;color:#d7b977;font:8px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
+.focus-workload-level.high{color:#e4a78f}
+.focus-workload-meta{color:#9ba9bc;font:9px Inter,Arial,sans-serif}
+.focus-workload-meta span:last-child{text-align:right}
+.focus-workload-track{height:3px;overflow:hidden;border-radius:4px;background:rgba(188,203,226,.12)}
+.focus-workload-track>span{display:block;height:100%;border-radius:4px;background:#c9a96a}
+.focus-workload-note{margin:0;color:#77879c;font:9px/1.5 Inter,Arial,sans-serif}
