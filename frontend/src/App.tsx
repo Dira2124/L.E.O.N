@@ -367,7 +367,7 @@ function App() {
     setDeletingAccount(true)
     setDeleteError('')
     try {
-      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'https://l-e-o-n.onrender.com').replace(/\/+$/, '')
       const response = await fetch(`${apiBaseUrl}/api/account`, { method: 'DELETE', headers: { Authorization: `Bearer ${session.access_token}` } })
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(typeof payload.detail === 'string' ? payload.detail : 'Account deletion could not be completed.')
