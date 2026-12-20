@@ -1,9 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 interface Props { onComplete: () => void }
 
+const scenes = [
+  { src: '/leon/opening-screen.svg', alt: 'The LEON celestial opening', className: 'opening' },
+  { src: '/leon/leon-reveal.svg', alt: 'The LEON identity reveal', className: 'reveal' },
+  { src: '/leon/transformation.svg', alt: 'The transformation into LEON', className: 'transformation' },
+  { src: '/leon/desktop-home.svg', alt: 'The LEON workspace', className: 'workspace' },
+]
+
+const sceneDuration = 3500
+
 export function LeonIntro({ onComplete }: Props) {
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const [scene, setScene] = useState(0)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -11,29 +20,39 @@ export function LeonIntro({ onComplete }: Props) {
       return
     }
 
-    const video = videoRef.current
-    if (!video) return
-    const playPromise = video.play()
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Keep the intro available with its skip control if autoplay is blocked.
-      })
-    }
-  }, [onComplete])
+    const timer = window.setTimeout(() => {
+      if (scene === scenes.length - 1) onComplete()
+      else setScene(current => current + 1)
+    }, sceneDuration)
+
+    return () => window.clearTimeout(timer)
+  }, [scene, onComplete])
 
   return (
-    <div className="leon-cinematic leon-cinematic-video-shell" role="dialog" aria-label="LEON cinematic introduction">
-      <video
-        ref={videoRef}
-        className="leon-cinematic-video"
-        src="/leon/leon-intro.mp4"
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        onEnded={onComplete}
-        aria-label="LEON cinematic opening"
-      />
+    <div className={`leon-cinematic leon-cinematic-recreated leon-cinematic-stage-${scene}`} role="dialog" aria-label="LEON cinematic opening">
+      <div className="leon-cinematic-scenes" aria-hidden="true">
+        {scenes.map((item, index) => (
+          <img
+            key={item.src}
+            className={`leon-cinematic-scene leon-cinematic-scene-${item.className}${scene === index ? ' is-active' : ''}`}
+            src={item.src}
+            alt=""
+            draggable={false}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
+          />
+        ))}
+      </div>
+      <div className="leon-cinematic-stars" aria-hidden="true" />
+      <div className="leon-cinematic-shade" aria-hidden="true" />
+      <div className="leon-cinematic-wordmark" aria-hidden="true">
+        <span>L.E.O.N</span>
+        <small>LEARNING ENGINE FOR ORGANIZATION &amp; NAVIGATION</small>
+      </div>
+      <div className="leon-cinematic-progress" aria-hidden="true">
+        <span>{String(scene + 1).padStart(2, '0')}</span>
+        <i><b key={scene} /></i>
+        <span>04</span>
+      </div>
       <button type="button" className="intro-skip" onClick={onComplete}>SKIP</button>
     </div>
   )
