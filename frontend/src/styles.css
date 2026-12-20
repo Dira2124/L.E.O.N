@@ -1546,3 +1546,30 @@ body{background:#070d18}
 .leon-pro-cinema .intro-skip{z-index:10}
 @media(max-width:640px){.leon-pro-wordmark{top:80%;font-size:clamp(42px,12vw,70px)}}
 @media(prefers-reduced-motion:reduce){.leon-pro-wordmark{transition:none}}
+
+
+/* Refined title lockup: smooth reveal with the full name beneath. */
+.leon-pro-lockup{
+  position:absolute;left:50%;top:76%;width:min(92vw,900px);
+  transform:translate(-50%,14px);display:flex;flex-direction:column;align-items:center;gap:13px;
+  opacity:0;filter:blur(7px);
+  transition:opacity 2.1s cubic-bezier(.2,.65,.25,1),transform 2.4s cubic-bezier(.2,.65,.25,1),filter 2.1s ease;
+  pointer-events:none;
+}
+.leon-pro-lockup.is-visible{opacity:1;filter:blur(0);transform:translate(-50%,0)}
+.leon-pro-lockup .leon-pro-wordmark{
+  position:static;left:auto;top:auto;transform:none;opacity:1;filter:none;
+  transition:none;font-size:clamp(48px,8vw,104px);line-height:.95;
+}
+.leon-pro-fullform{
+  color:rgba(220,229,242,.78);
+  font:500 clamp(7px,.85vw,10px)/1.5 Inter,Arial,sans-serif;
+  letter-spacing:.22em;text-align:center;
+  text-shadow:0 1px 12px rgba(118,159,211,.2);
+}
+@media(max-width:640px){
+  .leon-pro-lockup{top:77%;gap:9px}
+  .leon-pro-lockup .leon-pro-wordmark{font-size:clamp(42px,12vw,70px)}
+  .leon-pro-fullform{max-width:88vw;font-size:7px;letter-spacing:.12em}
+}
+@media(prefers-reduced-motion:reduce){.leon-pro-lockup{transition:none}}
