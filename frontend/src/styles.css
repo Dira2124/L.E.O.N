@@ -1449,3 +1449,46 @@ body{background:#070d18}
 @keyframes leon-sun-expand{0%{transform:translate(-50%,-50%) scale(.2);filter:brightness(1)}35%{transform:translate(-50%,-50%) scale(12);filter:brightness(1.8)}100%{transform:translate(-50%,-50%) scale(2);filter:brightness(1)}}
 @media(max-width:640px){.leon-code-wordmark{top:74%;font-size:clamp(44px,12vw,78px)}.leon-code-subtitle{top:85%;letter-spacing:.13em}.leon-code-progress{left:16px;bottom:17px}.leon-code-cinema .leon-human-form{width:54vw;height:58vh}}
 @media(prefers-reduced-motion:reduce){.leon-code-cinema *{animation:none!important;transition:none!important}}
+
+
+/* Softer, luminous figure treatment and individually twinkling stars. */
+.leon-code-cinema .leon-human-form{
+  width:min(39vw,430px);
+  height:min(76vh,700px);
+  top:47%;
+  filter:drop-shadow(0 0 18px rgba(151,194,239,.24)) drop-shadow(0 0 54px rgba(71,124,188,.18));
+}
+.leon-code-cinema .leon-human-form svg{overflow:visible}
+.leon-code-cinema .leon-human-form g{vector-effect:non-scaling-stroke}
+.leon-code-cinema .leon-twinkle-field{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.leon-code-cinema .leon-twinkle{
+  position:absolute;display:block;border-radius:50%;
+  background:#e8f2ff;opacity:.18;
+  box-shadow:0 0 4px 1px rgba(186,216,255,.35);
+  animation:leon-star-twinkle ease-in-out infinite;
+}
+.leon-code-cinema .leon-twinkle.is-warm{
+  background:#e8d7ae;
+  box-shadow:0 0 5px 1px rgba(220,190,130,.3);
+}
+@keyframes leon-star-twinkle{
+  0%,100%{opacity:.12;transform:scale(.65)}
+  42%{opacity:.9;transform:scale(1.45)}
+  58%{opacity:.55;transform:scale(1.05)}
+}
+.leon-code-cinema .leon-scene-awakening .leon-human-form,
+.leon-code-cinema .leon-scene-presence .leon-human-form,
+.leon-code-cinema .leon-scene-identity .leon-human-form{
+  animation:leon-figure-arrive 5.8s cubic-bezier(.2,.65,.25,1) both;
+}
+@keyframes leon-figure-arrive{
+  0%{filter:blur(16px) brightness(.5);transform:translate(-50%,-46%) scale(.82)}
+  65%{filter:blur(1px) brightness(1.08);transform:translate(-50%,-50%) scale(1.025)}
+  100%{filter:blur(0) brightness(1);transform:translate(-50%,-50%) scale(1)}
+}
+@media(max-width:640px){
+  .leon-code-cinema .leon-human-form{width:66vw;height:64vh;top:46%}
+}
+@media(prefers-reduced-motion:reduce){
+  .leon-code-cinema .leon-twinkle{animation:none!important;opacity:.5}
+}
