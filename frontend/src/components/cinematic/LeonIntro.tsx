@@ -40,11 +40,11 @@ export function LeonIntro({ onComplete }: Props) {
     }
 
     const particles: Particle[] = Array.from({ length: 18000 }, (_, i) => {
-      const arm = Math.floor(random(i + 3) * 3)
+      const arm = Math.floor(random(i + 3) * 4)
       const radius = Math.pow(random(i + 17), .82)
       return {
         radius,
-        angle: arm * Math.PI * 2 / 3 + radius * 7.2 + (random(i + 31) - .5) * (.16 + radius * .34),
+        angle: arm * Math.PI * 2 / 4 + radius * 7.2 + (random(i + 31) - .5) * (.16 + radius * .34),
         arm,
         spread: (random(i + 47) - .5) * (.025 + radius * .105),
         size: .32 + Math.pow(random(i + 61), 2.7) * (radius < .2 ? 2.7 : 1.9),
@@ -183,7 +183,7 @@ export function LeonIntro({ onComplete }: Props) {
   return (
     <div className="leon-cinematic leon-pro-cinema" role="dialog" aria-label="LEON cinematic opening">
       <canvas ref={canvasRef} className="leon-pro-canvas" aria-hidden="true" />
-      <div className={`leon-pro-wordmark${showTitle ? ' is-visible' : ''}`} aria-label="LEON">LEON</div>
+      <div className={`leon-pro-lockup${showTitle ? ' is-visible' : ''}`} aria-label="LEON — Learning Engine for Organization and Navigation"><div className="leon-pro-wordmark">LEON</div><div className="leon-pro-fullform">LEARNING ENGINE FOR ORGANIZATION &amp; NAVIGATION</div></div>
       <button type="button" className="intro-skip" onClick={onComplete}>SKIP</button>
     </div>
   )
