@@ -41,6 +41,7 @@ frontend_origins.update(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(frontend_origins),
+    allow_origin_regex=r"https://[a-z0-9-]+\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
