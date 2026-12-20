@@ -31,7 +31,7 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 ## D. University integrations
 - [x] Google Calendar connection/import foundation.
 - [x] Manual ICS calendar import.
-- [ ] Verify Google OAuth configuration and full sync lifecycle.
+- [ ] Verify Google OAuth configuration and full sync lifecycle (code-level permission cleanup and regression tests are in place; live credential/refresh/sync checks require the configured environment; deployed callback URL verification is intentionally deferred until final deployment).
 - [—] Waterloo LEARN connector deferred: do not build or block LEON on this integration.
 - [—] Crowdmark connector deferred: do not build or block LEON on this integration.
 - [x] University LMS integrations excluded from the current release scope; revisit only if an approved, low-friction student-authorized route becomes available.
