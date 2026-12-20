@@ -410,7 +410,7 @@ function App() {
         <header className="topbar desktop-topbar">
           <div className="topbar-left desktop-menu-wrap">
             <button className="desktop-menu-button" onClick={() => setMobileNav(open => !open)} aria-label="Toggle navigation menu" aria-expanded={mobileNav}><Menu size={19}/></button>
-            <div className="desktop-location"><span>04</span><strong>{active === 'Overview' ? 'DESKTOP HOME' : active.toUpperCase()}</strong></div>
+            <div className="desktop-location"><strong>{active === 'Overview' ? 'L.E.O.N' : active.toUpperCase()}</strong></div>
 
           </div>
           <div className="desktop-clock" aria-label="Current local date and time">
@@ -428,7 +428,7 @@ function App() {
 
               <section className={`command-stage leon-stage ${chat.length > 0 ? 'has-conversation' : ''}`} aria-labelledby="leon-heading">
                 <div className="command-copy">
-                  <div className="assistant-label"><span className="status-pulse"/> LEON <span className="label-divider">/</span> YOUR ACADEMIC INTELLIGENCE</div>
+                  
                   <div className={`leon-heading-row ${chat.length > 0 ? 'intro-dismissed' : ''}`}>
                     <div className="leon-first-welcome"><h2 id="leon-heading">I’m LEON.<br/><em>Let’s think clearly.</em></h2>
                       <p>I’m here to help you reason through what’s next. Tell me what’s on your mind.</p></div>
