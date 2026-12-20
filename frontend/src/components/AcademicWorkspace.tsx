@@ -1,7 +1,8 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { CalendarDays, Check, ClipboardCheck, GraduationCap, ListTodo, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { getSupabaseClient } from '../lib/supabase'
-import { CourseOutlineImporter } from './CourseOutlineImporter'\nimport { AssignmentProgressPanel } from './AssignmentProgressPanel'
+import { CourseOutlineImporter } from './CourseOutlineImporter'
+import { AssignmentProgressPanel } from './AssignmentProgressPanel'
 
 type Course = { id: string; course_code: string | null; title: string; section: string | null; instructor: string | null }
 type Task = { id: string; title: string; description: string | null; status: string; priority: string; course_id: string | null; due_on: string | null; created_at: string }
