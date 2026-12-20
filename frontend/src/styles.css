@@ -1224,3 +1224,30 @@ body{background:#070d18}
 .header-notifications svg{color:#c9a96a}
 .header-notifications:hover,.header-notifications.active{background:rgba(201,169,106,.13);border-color:rgba(201,169,106,.55);color:#f2f0ea}
 @media(max-width:600px){.desktop-topbar-right{gap:10px}.header-notifications{width:38px;height:38px;justify-content:center;padding:0}.header-notifications span{display:none}.desktop-topbar{padding:0 16px}}
+
+
+/* Keep Settings above the sticky header and navigation drawer; avoid blurring the panel backdrop. */
+.app-shell .settings-backdrop{
+  z-index:300!important;
+  background:rgba(2,9,18,.72)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.app-shell .settings-panel{
+  position:relative;
+  z-index:301;
+  max-height:100dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.settings-legal>div{display:flex;flex-wrap:wrap;gap:10px 16px}
+.settings-legal a,.auth-legal-links a{color:var(--accent);font-size:11px;text-decoration:none}
+.settings-legal a:hover,.auth-legal-links a:hover{text-decoration:underline}
+.auth-legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:18px}
+.auth-legal-links a{font-size:10px;color:#b7c4d8}
+.calendar-integration-unavailable{
+  padding:14px;border:1px solid rgba(201,169,106,.24);border-radius:12px;
+  background:rgba(201,169,106,.06);color:var(--ink)
+}
+.calendar-integration-unavailable strong{font-size:12px}
+.calendar-integration-unavailable p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
