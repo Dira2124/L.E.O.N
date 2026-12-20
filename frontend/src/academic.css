@@ -98,3 +98,21 @@
 .followups-completed h2{font-size:16px}
 .followups-item.completed{opacity:.72}
 @media(max-width:600px){.followups-item{align-items:flex-start;flex-wrap:wrap}.followups-dismiss{margin-left:40px}.followups-quiet-hours{flex-direction:column}}
+
+/* Proactive intelligence notification inbox */
+.notification-toolbar-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.notifications-list{display:grid;gap:10px}
+.notification-item{display:flex;gap:13px;padding:16px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:13px;background:var(--panel,rgba(255,255,255,.035))}
+.notification-item.is-unread{border-color:color-mix(in srgb,var(--accent) 34%,var(--line))}
+.notification-indicator{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);margin-top:2px}
+.notification-indicator span{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.notification-content{flex:1;min-width:0}
+.notification-content>strong{display:block;font-size:14px;margin:5px 0}
+.notification-content>p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.notification-meta{display:flex;align-items:center;gap:13px;flex-wrap:wrap;color:var(--muted);font:9px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.7px}
+.notification-meta span:last-child{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0}
+.notification-actions{display:flex;gap:14px;margin-top:11px}
+.notification-actions button{display:inline-flex;align-items:center;gap:5px;padding:3px 0;border:0;background:transparent;color:var(--muted);font-size:11px}
+.notification-actions button:hover{color:var(--ink)}
+.notification-item.is-read{opacity:.78}
+@media(max-width:640px){.notification-toolbar-actions{justify-content:flex-end}.notification-toolbar-actions .academic-add{padding:8px 9px;font-size:11px}}
