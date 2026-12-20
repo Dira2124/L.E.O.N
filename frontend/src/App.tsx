@@ -394,7 +394,6 @@ function App() {
     { label: 'My tasks', icon: ListTodo },
     { label: 'Courses', icon: GraduationCap },
     { label: 'Follow-ups', icon: BellRing },
-    { label: 'Settings', icon: Settings },
   ]
 
   if (loading) {
