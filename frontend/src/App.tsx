@@ -12,10 +12,11 @@ import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
 import { DashboardFocus, type AcademicBriefingData } from './components/DashboardFocus'
 import { FollowUpsPage } from './components/FollowUpsPage'
+import { NotificationsPage } from './components/NotificationsPage'
 import { getSupabaseClient } from './lib/supabase'
 import './academic.css'
 
-type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses' | 'Follow-ups'
+type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses' | 'Follow-ups' | 'Notifications'
 type Theme = 'system' | 'light' | 'dark'
 type SpeechRecognitionAlternativeLike = { transcript: string }
 type SpeechRecognitionResultLike = { 0: SpeechRecognitionAlternativeLike; isFinal: boolean }
@@ -374,6 +375,7 @@ function App() {
     { label: 'My tasks', icon: ListTodo },
     { label: 'Courses', icon: GraduationCap },
     { label: 'Follow-ups', icon: BellRing },
+    { label: 'Notifications', icon: BellRing },
   ]
 
   if (loading) {
@@ -513,6 +515,7 @@ function App() {
           {active === 'Calendar' && user && <CalendarPage userId={user.id} accessToken={session?.access_token ?? ''} />}
           {active === 'Courses' && <AcademicWorkspace key={active} initialTab={active} />}
           {active === 'Follow-ups' && <FollowUpsPage />}
+          {active === 'Notifications' && <NotificationsPage />}
         </div>
       </main>
 
