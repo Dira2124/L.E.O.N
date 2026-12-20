@@ -11,7 +11,8 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [x] Checklist item status, due dates, ordering and completion timestamps.
 - [x] Automatic assignment progress percentage derived from checklist completion.
 - [x] Follow-up records linked to assignments, with due dates and completion state.
-- [x] Cross-assignment follow-up queue with open, completed, dismissed and reopen actions (manually verified).\n- [x] Per-user reminder preferences for enablement, lead time and quiet hours (saving and loading manually verified; scheduled delivery is tracked in Section C).
+- [x] Cross-assignment follow-up queue with open, completed, dismissed and reopen actions (manually verified).
+- [x] Per-user reminder preferences for enablement, lead time and quiet hours (saving and loading manually verified; scheduled delivery is tracked in Section C).
 
 ## B. Planning and scheduling intelligence
 - [x] Deterministic workload and urgency scoring.
@@ -31,9 +32,9 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [x] Google Calendar connection/import foundation.
 - [x] Manual ICS calendar import.
 - [ ] Verify Google OAuth configuration and full sync lifecycle.
-- [ ] Waterloo LEARN connector (research documented; read-only Chrome companion prototype committed under `integrations/learn-companion/`; live-session verification and LEON import preview remain).
-- [ ] Crowdmark connector research and implementation (student-session approach observed in WATnow, but LEON must independently validate access, endpoint behavior, and terms before implementation).
-- [ ] Safe source identity, deduplication, update and disconnect behavior for each connector (LEARN export schema established; import preview, idempotent writes, change approval and disconnect behavior remain).
+- [ ] Waterloo LEARN connector (no separate browser extension or companion is part of the intended workflow; investigate an institution-approved API integration directly in LEON, or a native LEARN export/import flow).
+- [ ] Crowdmark connector research and implementation (student-authorized API access and endpoint behavior remain unverified; safe link-out is the fallback).
+- [ ] Safe source identity, deduplication, update and disconnect behavior for each connector (not yet implemented for LEARN/Crowdmark).
 
 ## E. Intelligence reliability and model independence
 - [x] Gemini provider and conversational academic context.
