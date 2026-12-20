@@ -62,6 +62,8 @@ const accents = [
 function App() {
   const { user, session, loading, signOut } = useAuth()
   const [active, setActive] = useState<NavItem>('Overview')
+  const [conversationRatio, setConversationRatio] = useState(() => Number(localStorage.getItem('leon-conversation-ratio') || 66))
+  const [academicDayCollapsed, setAcademicDayCollapsed] = useState(false)
   const [tasks, setTasks] = useState<OverviewTask[]>([])
   const [tasksLoading, setTasksLoading] = useState(true)
   const [tasksError, setTasksError] = useState('')
@@ -425,12 +427,16 @@ function App() {
         <div className={`content ${active === 'Overview' ? 'desktop-home-content' : ''}`}>
           {active === 'Overview' && (
             <>
-              <section className={`command-stage leon-stage ${chat.length > 0 ? 'has-conversation' : ''}`} aria-labelledby="leon-heading">
+              <section className={`command-stage leon-stage ${chat.length > 0 ? 'has-conversation' : ''} ${academicDayCollapsed ? 'academic-day-collapsed' : ''}`} style={{gridTemplateColumns: academicDayCollapsed ? 'minmax(0,1fr)' : `minmax(0, ${conversationRatio}fr) minmax(280px, ${100-conversationRatio}fr)`}} aria-labelledby="leon-heading">
                 <div className="command-copy">
                   
                   <div className="conversation-toolbar">
                     <span className="conversation-label"><Sparkles size={14}/> YOUR CONVERSATION</span>
-                    <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
+                    <div className="conversation-layout-controls">
+                      {!academicDayCollapsed && <label className="conversation-width-control" htmlFor="conversation-width"><span>CHAT WIDTH</span><input id="conversation-width" type="range" min="50" max="80" step="1" value={conversationRatio} onChange={event => {const value=Number(event.target.value);setConversationRatio(value);localStorage.setItem('leon-conversation-ratio',String(value))}} aria-label="Adjust conversation and Academic Day column widths"/><span>{conversationRatio}%</span></label>}
+                      <button type="button" className="layout-toggle" onClick={()=>setAcademicDayCollapsed(value=>!value)} aria-expanded={!academicDayCollapsed}>{academicDayCollapsed?'Show Academic Day':'Hide Academic Day'}</button>
+                      <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
+                    </div>
                   </div>
                   <div className="leon-transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with LEON">
                     {chat.length === 0 && <div className="leon-welcome academic-briefing">
