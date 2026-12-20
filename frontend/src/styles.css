@@ -895,3 +895,22 @@ body{background:#070d18}
 .focus-workload-track{height:3px;overflow:hidden;border-radius:4px;background:rgba(188,203,226,.12)}
 .focus-workload-track>span{display:block;height:100%;border-radius:4px;background:#c9a96a}
 .focus-workload-note{margin:0;color:#77879c;font:9px/1.5 Inter,Arial,sans-serif}
+
+
+/* Mobile overview: use document scrolling instead of a nested fixed-height panel. */
+@media(max-width:680px){
+  html,body,#root{min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto}
+  body{position:static}
+  .app-shell{min-height:100dvh;height:auto;overflow:visible}
+  .app-shell .main-area{height:auto;min-height:100dvh;overflow:visible}
+  .app-shell .desktop-home-content{
+    display:flex;height:auto;min-height:calc(100dvh - 60px);
+    max-height:none;overflow:visible;overscroll-behavior: auto;
+    padding:14px 14px 110px!important;
+  }
+  .app-shell .desktop-home-content>.leon-stage{
+    flex:0 0 auto;height:auto;min-height:0;max-height:none;
+    overflow:visible;align-items:stretch;
+  }
+  .app-shell .desktop-home-content .dashboard-focus{min-height:0}
+}
