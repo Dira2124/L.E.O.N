@@ -14,10 +14,10 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [x] Cross-assignment follow-up queue with open, completed, dismissed and reopen actions (manually verified).\n- [x] Per-user reminder preferences for enablement, lead time and quiet hours (saving and loading manually verified; scheduled delivery is tracked in Section C).
 
 ## B. Planning and scheduling intelligence
-- [ ] Deterministic workload and urgency scoring.
-- [ ] Available-time calculation from calendar commitments.
-- [ ] Conflict-aware study-session recommendations.
-- [ ] Explainable plan generation and user approval before calendar writes.
+- [x] Deterministic workload and urgency scoring.
+- [x] Available-time calculation from calendar commitments.
+- [x] Conflict-aware study-session recommendations.
+- [ ] Explainable plan generation and user approval before calendar writes (approval action implemented; awaiting manual verification).
 - [ ] Plan refresh when deadlines, workload or availability change.
 
 ## C. Proactive intelligence
