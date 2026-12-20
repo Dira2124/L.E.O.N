@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "LEON LEARN Companion",
+  "version": "0.1.0",
+  "description": "Read-only, student-authorized export of your Waterloo LEARN courses and deadlines to LEON.",
+  "permissions": ["activeTab", "downloads"],
+  "host_permissions": ["https://learn.uwaterloo.ca/*"],
+  "action": {
+    "default_title": "Export LEARN data to LEON",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [{
+    "matches": ["https://learn.uwaterloo.ca/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}
