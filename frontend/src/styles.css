@@ -933,3 +933,30 @@ body{background:#070d18}
   .desktop-home-content .focus-event{padding:6px 0}
   .desktop-home-content .focus-privacy{padding-top:7px}
 }
+
+
+/* Fit the academic-day card inside the visible home stage on narrow screens. */
+@media(max-width:760px){
+  .app-shell .desktop-home-content>.leon-stage{align-items:start!important}
+  .app-shell .desktop-home-content .dashboard-focus{
+    align-self:start!important;min-height:0!important;height:auto!important;
+    max-height:calc(100dvh - 118px)!important;overflow:hidden!important;
+    gap:7px!important;padding:10px 12px!important;
+  }
+  .app-shell .desktop-home-content .focus-panel-heading h2{font-size:21px!important;line-height:1.05}
+  .app-shell .desktop-home-content .focus-kicker{font-size:8px}
+  .app-shell .desktop-home-content .focus-section{gap:5px!important}
+  .app-shell .desktop-home-content .focus-section-title{padding-bottom:5px}
+  .app-shell .desktop-home-content .focus-section-title>span{font-size:11px}
+  .app-shell .desktop-home-content .focus-workload-note{display:none!important}
+  .app-shell .desktop-home-content .focus-workload-list{gap:2px}
+  .app-shell .desktop-home-content .focus-workload-item{padding:4px 0;gap:3px}
+  .app-shell .desktop-home-content .focus-workload-top strong{font-size:10px}
+  .app-shell .desktop-home-content .focus-workload-meta{font-size:8px}
+  .app-shell .desktop-home-content .focus-task{padding:4px 0;min-height:0}
+  .app-shell .desktop-home-content .focus-task strong{font-size:10px}
+  .app-shell .desktop-home-content .focus-task small{font-size:8px}
+  .app-shell .desktop-home-content .focus-add-button{padding:5px 0;font-size:9px}
+  .app-shell .desktop-home-content .focus-event{padding:4px 0}
+  .app-shell .desktop-home-content .focus-privacy{padding-top:5px;font-size:8px}
+}
