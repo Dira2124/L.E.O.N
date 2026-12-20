@@ -17,8 +17,8 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [x] Deterministic workload and urgency scoring.
 - [x] Available-time calculation from calendar commitments.
 - [x] Conflict-aware study-session recommendations.
-- [ ] Explainable plan generation and user approval before calendar writes (approval action implemented; awaiting manual verification).
-- [ ] Plan refresh when deadlines, workload or availability change.
+- [x] Explainable plan generation and user approval before calendar writes (approved sessions remain visible until their scheduled end; add action disappears after approval).
+- [ ] Plan refresh when deadlines, workload or availability change (Supabase Realtime subscriptions and refresh-on-focus/visibility implemented; awaiting manual verification).
 
 ## C. Proactive intelligence
 - [ ] Scheduled background checks for upcoming/changed deadlines and overdue work.
