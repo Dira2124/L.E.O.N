@@ -998,3 +998,27 @@ body{background:#070d18}
   .desktop-home-content .leon-welcome{padding:12px;gap:9px}
   .desktop-home-content .leon-welcome p{font-size:10px;line-height:1.6}
 }
+
+
+/* Keep the Academic Day panel within the viewport and make its overflow scrollable. */
+.app-shell .desktop-home-content .dashboard-focus{
+  min-height:0!important;
+  max-height:calc(100dvh - 124px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(201,169,106,.72) rgba(255,255,255,.055);
+  scrollbar-gutter:stable;
+}
+.app-shell .desktop-home-content .dashboard-focus::-webkit-scrollbar{width:7px}
+.app-shell .desktop-home-content .dashboard-focus::-webkit-scrollbar-track{background:rgba(255,255,255,.045);border-radius:8px}
+.app-shell .desktop-home-content .dashboard-focus::-webkit-scrollbar-thumb{background:rgba(201,169,106,.68);border:1px solid rgba(8,15,28,.8);border-radius:8px}
+.app-shell .desktop-home-content .dashboard-focus::-webkit-scrollbar-thumb:hover{background:rgba(224,190,125,.92)}
+@media(max-width:760px){
+  .app-shell .desktop-home-content .dashboard-focus{
+    max-height:calc(100dvh - 118px)!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+  }
+}
