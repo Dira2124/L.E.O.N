@@ -80,6 +80,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
   const [courses,setCourses]=useState<Course[]>([])
   const [loading,setLoading]=useState(true)
   const [error,setError]=useState('')
+  const [clockNow,setClockNow]=useState(()=>new Date())
   const load=useCallback(async()=>{
     setLoading(true);setError('')
     try{
@@ -97,6 +98,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     finally{setLoading(false)}
   },[])
   useEffect(()=>{void load()},[load])
+  useEffect(()=>{const timer=window.setInterval(()=>setClockNow(new Date()),30000);return()=>window.clearInterval(timer)},[])
   async function approveStudySession(item:StudyRecommendation){
     const start=item.start.toISOString()
     const end=item.end.toISOString()
@@ -141,7 +143,7 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     if(error){setError(error.message);return}
     await load()
   }
-  const now=new Date()
+  const now=clockNow
   const day=now.toLocaleDateString('en-CA')
   const upcoming=events.filter(e=>(e.start_date??e.starts_at?.slice(0,10)??'')>=day).slice(0,4)
   const freeWindows=useMemo(()=>calculateAvailableTime(events,now),[events,day])
@@ -161,7 +163,19 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     return [...taskItems,...assignmentItems].sort((a,b)=>b.score-a.score||((a.due??'9999').localeCompare(b.due??'9999'))).slice(0,4)
   },[tasks,assignments,checklist,day])
   const workloadLevel=(score:number)=>score>=90?'Immediate':score>=70?'High':score>=45?'Building':'On track'
-  const recommendations=useMemo(()=>generateStudyRecommendations(workload,freeWindows).filter(item=>!events.some(event=>event.source_identifier===item.kind.toLowerCase()+':'+item.id+':'+item.start.toISOString())),[workload,freeWindows,events])
+  const recommendations=useMemo(()=>{
+    const activePlanned=events.filter(event=>event.event_type==='flexible_session'&&event.source_identifier&&event.starts_at&&event.ends_at&&new Date(event.ends_at)>now)
+      .map(event=>{
+        const parts=(event.source_identifier??'').split(':')
+        const kind=parts[0]==='task'?'Task':parts[0]==='assignment'?'Assignment':null
+        const work=kind?workload.find(item=>item.kind===kind&&item.id===parts[1]):undefined
+        if(!work)return null
+        return {id:work.id,title:event.title,kind:work.kind,start:new Date(event.starts_at!),end:new Date(event.ends_at!),reason:work.reason}
+      }).filter((item):item is StudyRecommendation=>item!==null)
+    const plannedKeys=new Set(activePlanned.map(item=>item.kind.toLowerCase()+':'+item.id))
+    const newSuggestions=generateStudyRecommendations(workload.filter(item=>!plannedKeys.has(item.kind.toLowerCase()+':'+item.id)),freeWindows,60,Math.max(0,3-activePlanned.length))
+    return [...activePlanned,...newSuggestions].sort((a,b)=>a.start.getTime()-b.start.getTime()).slice(0,3)
+  },[workload,freeWindows,events,now.getTime()])
   useEffect(()=>{
     if(loading){onBriefingChange({loading:true,availableHours:'',nextOpening:'',priorities:[],recommendations:[]});return}
     onBriefingChange({
@@ -181,8 +195,8 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
       <p className="focus-workload-note">Priority is calculated from deadline proximity, task priority and remaining checklist work.</p>
     </section>
     <section className="focus-section"><div className="focus-section-title"><span><Clock3 size={15}/> Suggested study sessions</span><span className="focus-suggestion-tag">PROPOSED</span></div>
-      {loading?<p className="focus-empty">Finding a clear study window…</p>:recommendations.length===0?<p className="focus-empty">No suitable study sessions found in your current availability.</p>:<div className="focus-recommendations">{recommendations.map(item=><article className="focus-recommendation" key={item.id}><div className="focus-recommendation-time"><strong>{item.start.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</strong><span>{item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}–{item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div><div className="focus-recommendation-detail"><strong>{item.title}</strong><small>{item.kind} · {item.reason}</small><button type="button" className="focus-approve-session" onClick={()=>void approveStudySession(item)}>Approve &amp; add to calendar</button></div></article>)}</div>}
-      <p className="focus-recommendation-note">Suggestions use open calendar windows and 15-minute spacing. Nothing is added to your calendar.</p>
+      {loading?<p className="focus-empty">Finding a clear study window…</p>:recommendations.length===0?<p className="focus-empty">No suitable study sessions found in your current availability.</p>:<div className="focus-recommendations">{recommendations.map(item=><article className="focus-recommendation" key={item.id}><div className="focus-recommendation-time"><strong>{item.start.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</strong><span>{item.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}–{item.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div><div className="focus-recommendation-detail"><strong>{item.title}</strong><small>{item.kind} · {item.reason}</small>{events.some(event=>event.source_identifier===item.kind.toLowerCase()+':'+item.id+':'+item.start.toISOString())?<span className="focus-session-added"><Check size={13}/> Added to LEON calendar</span>:<button type="button" className="focus-approve-session" onClick={()=>void approveStudySession(item)}>Approve &amp; add to calendar</button>}</div></article>)}</div>}
+      <p className="focus-recommendation-note">Suggestions stay visible after being added to your LEON calendar until the session ends. Past sessions are then cleared and replaced as availability allows.</p>
     </section>
     <section className="focus-section"><div className="focus-section-title"><span><ListTodo size={15}/> My tasks</span><button onClick={onOpenTasks}>View all</button></div>
       {loading?<p className="focus-empty">Loading your tasks…</p>:tasks.length===0?<p className="focus-empty">You're all caught up. No open tasks.</p>:<div className="focus-task-list">{tasks.slice(0,1).map(task=><article className="focus-task" key={task.id}><button onClick={()=>void complete(task.id)} aria-label={'Complete '+task.title}><Check size={13}/></button><div><strong>{task.title}</strong><small>{courseName(task.course_id)} · {dateLabel(task.due_on)}</small></div><span className={'focus-priority '+task.priority}>{task.priority}</span></article>)}</div>}
