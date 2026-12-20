@@ -56,40 +56,37 @@ export function LeonIntro({ onComplete }: Props) {
             }} />
           ))}
         </div>
-        <div className="leon-galaxy-arm leon-galaxy-arm-one" />
-        <div className="leon-galaxy-arm leon-galaxy-arm-two" />
-        <div className="leon-human-form">
-          <svg viewBox="0 0 420 700" role="presentation">
+        <div className="leon-spiral-galaxy" aria-hidden="true">
+          <svg viewBox="0 0 900 620" role="presentation">
             <defs>
-              <linearGradient id="leonSilhouette" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fff8e9" stopOpacity=".94" />
-                <stop offset=".34" stopColor="#b9d8fa" stopOpacity=".78" />
-                <stop offset=".72" stopColor="#648fc4" stopOpacity=".48" />
-                <stop offset="1" stopColor="#294c7b" stopOpacity=".16" />
-              </linearGradient>
-              <radialGradient id="leonHeartLight">
-                <stop offset="0" stopColor="#fff" stopOpacity=".95" />
-                <stop offset=".28" stopColor="#d6eaff" stopOpacity=".55" />
-                <stop offset="1" stopColor="#8eb9ec" stopOpacity="0" />
+              <radialGradient id="leonGalaxyNucleus">
+                <stop offset="0" stopColor="#fff8e8" stopOpacity="1" />
+                <stop offset=".12" stopColor="#e8d8b4" stopOpacity=".95" />
+                <stop offset=".32" stopColor="#8fb7e6" stopOpacity=".5" />
+                <stop offset="1" stopColor="#5c8bc7" stopOpacity="0" />
               </radialGradient>
-              <filter id="leonSilhouetteGlow" x="-80%" y="-50%" width="260%" height="200%">
-                <feGaussianBlur stdDeviation="13" />
-              </filter>
+              <linearGradient id="leonGalaxyDust" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#d9eaff" stopOpacity="0" />
+                <stop offset=".45" stopColor="#8eb9ed" stopOpacity=".58" />
+                <stop offset=".78" stopColor="#d9c49a" stopOpacity=".36" />
+                <stop offset="1" stopColor="#d9eaff" stopOpacity="0" />
+              </linearGradient>
+              <filter id="leonGalaxyBlur"><feGaussianBlur stdDeviation="18" /></filter>
             </defs>
-            <g className="leon-figure-aura" fill="none" stroke="#9fc9f4" opacity=".23" filter="url(#leonSilhouetteGlow)" strokeWidth="19">
-              <path d="M210 135 C153 147 130 198 137 260 C143 319 169 352 184 380 C166 444 158 532 151 640 M210 135 C267 147 290 198 283 260 C277 319 251 352 236 380 C254 444 262 532 269 640" />
+            <ellipse cx="450" cy="310" rx="340" ry="112" fill="#578ac8" opacity=".12" filter="url(#leonGalaxyBlur)" />
+            <g className="leon-galaxy-rotation" fill="none" stroke="url(#leonGalaxyDust)" strokeLinecap="round">
+              <path d="M450 310 C510 278 590 278 650 310 C730 353 706 423 630 445 C520 477 390 432 340 355 C285 270 360 170 475 151 C625 126 785 226 800 340" strokeWidth="31" opacity=".32"/>
+              <path d="M450 310 C390 342 310 342 250 310 C170 267 194 197 270 175 C380 143 510 188 560 265 C615 350 540 450 425 469 C275 493 115 393 100 279" strokeWidth="25" opacity=".3"/>
+              <path d="M450 310 C520 250 620 245 700 290 C770 330 765 390 700 425" strokeWidth="8" opacity=".7"/>
+              <path d="M450 310 C380 370 280 375 200 330 C130 290 135 230 200 195" strokeWidth="7" opacity=".64"/>
+              <path d="M450 310 C485 270 540 260 585 280 C635 302 632 350 590 373 C525 409 430 382 400 325 C365 258 420 207 490 205" strokeWidth="3" opacity=".85"/>
             </g>
-            <g fill="url(#leonSilhouette)" stroke="#d7e9ff" strokeOpacity=".56" strokeWidth="1.8">
-              <ellipse cx="210" cy="88" rx="30" ry="38" />
-              <path d="M180 127 C157 137 139 160 133 190 L112 278 C107 300 112 319 125 323 C137 326 144 312 149 294 L166 232 C167 272 174 319 190 352 C177 389 163 435 158 487 L145 641 C144 655 153 663 164 660 C173 658 176 650 178 638 L204 475 C206 461 214 461 216 475 L242 638 C244 650 247 658 256 660 C267 663 276 655 275 641 L262 487 C257 435 243 389 230 352 C246 319 253 272 254 232 L271 294 C276 312 283 326 295 323 C308 319 313 300 308 278 L287 190 C281 160 263 137 240 127 C231 123 221 120 210 120 C199 120 189 123 180 127Z" />
-            </g>
-            <path d="M210 129 C194 188 191 263 210 350 C229 263 226 188 210 129Z" fill="url(#leonHeartLight)" opacity=".72" />
-            <circle cx="210" cy="355" r="37" fill="url(#leonHeartLight)" />
-            <g fill="none" strokeLinecap="round">
-              <path d="M177 144 C103 178 72 250 44 329 M243 144 C317 178 348 250 376 329" stroke="#b8d7fb" strokeWidth="2" opacity=".45" />
-              <path d="M167 166 C115 220 105 297 123 358 M253 166 C305 220 315 297 297 358" stroke="#d5e8ff" strokeWidth="1.4" opacity=".35" />
-              <path d="M190 366 C137 431 108 512 93 604 M230 366 C283 431 312 512 327 604" stroke="#8db8e9" strokeWidth="1.7" opacity=".5" />
-              <path d="M210 126 C190 226 190 292 210 353 C230 292 230 226 210 126" stroke="#fff4df" strokeWidth="1.3" opacity=".62" />
+            <circle cx="450" cy="310" r="92" fill="url(#leonGalaxyNucleus)" />
+            <circle cx="450" cy="310" r="9" fill="#fff9ed" opacity=".95" />
+            <g fill="#dceaff">
+              <circle cx="190" cy="226" r="2.2"/><circle cx="245" cy="390" r="1.5"/><circle cx="325" cy="178" r="2"/>
+              <circle cx="625" cy="190" r="1.8"/><circle cx="710" cy="340" r="2.3"/><circle cx="565" cy="448" r="1.7"/>
+              <circle cx="360" cy="450" r="1.2"/><circle cx="755" cy="250" r="1.4"/><circle cx="275" cy="280" r="1.3"/>
             </g>
           </svg>
         </div>
@@ -102,7 +99,6 @@ export function LeonIntro({ onComplete }: Props) {
       {current.caption && <div className="leon-code-wordmark">{current.caption}</div>}
       {scene === 3 && <div className="leon-code-subtitle">A new way to find your direction</div>}
       {scene === 7 && <div className="leon-code-subtitle">LEARNING ENGINE FOR ORGANIZATION &amp; NAVIGATION</div>}
-      <div className="leon-code-progress" aria-hidden="true"><span>{String(scene + 1).padStart(2, '0')}</span><i><b key={scene} style={{ animationDuration: `${current.duration}ms` }} /></i><span>08</span></div>
       <button type="button" className="intro-skip" onClick={onComplete}>SKIP</button>
     </div>
   )
