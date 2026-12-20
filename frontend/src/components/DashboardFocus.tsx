@@ -98,6 +98,23 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
     finally{setLoading(false)}
   },[])
   useEffect(()=>{void load()},[load])
+  useEffect(()=>{
+    const db=getSupabaseClient()
+    const channel=db.channel('academic-day-plan-refresh')
+      .on('postgres_changes',{event:'*',schema:'public',table:'tasks'},()=>{void load()})
+      .on('postgres_changes',{event:'*',schema:'public',table:'assignments'},()=>{void load()})
+      .on('postgres_changes',{event:'*',schema:'public',table:'assignment_checklist_items'},()=>{void load()})
+      .on('postgres_changes',{event:'*',schema:'public',table:'calendar_events'},()=>{void load()})
+      .subscribe()
+    const refreshWhenVisible=()=>{if(document.visibilityState==='visible')void load()}
+    window.addEventListener('focus',refreshWhenVisible)
+    document.addEventListener('visibilitychange',refreshWhenVisible)
+    return()=>{
+      window.removeEventListener('focus',refreshWhenVisible)
+      document.removeEventListener('visibilitychange',refreshWhenVisible)
+      void db.removeChannel(channel)
+    }
+  },[load])
   useEffect(()=>{const timer=window.setInterval(()=>setClockNow(new Date()),30000);return()=>window.clearInterval(timer)},[])
   async function approveStudySession(item:StudyRecommendation){
     const start=item.start.toISOString()
