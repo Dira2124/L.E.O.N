@@ -39,18 +39,18 @@ export function LeonIntro({ onComplete }: Props) {
       return x - Math.floor(x)
     }
 
-    const particles: Particle[] = Array.from({ length: 6200 }, (_, i) => {
+    const particles: Particle[] = Array.from({ length: 18000 }, (_, i) => {
       const arm = Math.floor(random(i + 3) * 3)
-      const radius = Math.pow(random(i + 17), .72)
+      const radius = Math.pow(random(i + 17), .82)
       return {
         radius,
-        angle: arm * Math.PI * 2 / 3 + radius * 8.4 + (random(i + 31) - .5) * .62,
+        angle: arm * Math.PI * 2 / 3 + radius * 7.2 + (random(i + 31) - .5) * (.16 + radius * .34),
         arm,
-        spread: (random(i + 47) - .5) * (.08 + radius * .22),
-        size: .35 + random(i + 61) * (radius < .18 ? 1.7 : 1.05),
-        alpha: .12 + random(i + 79) * .68,
+        spread: (random(i + 47) - .5) * (.025 + radius * .105),
+        size: .22 + Math.pow(random(i + 61), 3.2) * (radius < .2 ? 2.2 : 1.55),
+        alpha: .18 + random(i + 79) * .78,
         hue: random(i + 97),
-        depth: (random(i + 113) - .5) * .22,
+        depth: (random(i + 113) - .5) * (.12 + radius * .24),
       }
     })
 
@@ -149,25 +149,8 @@ export function LeonIntro({ onComplete }: Props) {
       })
       context.globalAlpha = 1
 
-      // Fine luminous streams trace the arms, softened with multiple passes.
-      for (let arm = 0; arm < 3; arm++) {
-        for (let pass = 0; pass < 3; pass++) {
-          context.beginPath()
-          for (let j = 0; j <= 150; j++) {
-            const t = j / 150
-            const radius = 34 + t * 320
-            const angle = arm * Math.PI * 2 / 3 + t * 8.4
-            const x = Math.cos(angle) * radius
-            const y = Math.sin(angle) * radius
-            if (j === 0) context.moveTo(x, y)
-            else context.lineTo(x, y)
-          }
-          context.strokeStyle = pass === 0 ? 'rgba(157,198,241,.12)' : pass === 1 ? 'rgba(104,157,215,.08)' : 'rgba(232,219,190,.045)'
-          context.lineWidth = pass === 0 ? 17 : pass === 1 ? 34 : 56
-          context.lineCap = 'round'
-          context.stroke()
-        }
-      }
+      // Spiral arms are formed only by irregular star and dust concentrations.
+      // No drawn outlines or continuous ribbons.
       context.restore()
 
       // Bright, compact nucleus with restrained bloom.
@@ -182,17 +165,6 @@ export function LeonIntro({ onComplete }: Props) {
       context.arc(cx, cy, coreRadius * 4.6, 0, Math.PI * 2)
       context.fill()
 
-      // A subtle cinematic lens streak, not a hard outlined ring.
-      context.save()
-      context.translate(cx, cy)
-      context.scale(1, .16)
-      const streak = context.createLinearGradient(-width * .35, 0, width * .35, 0)
-      streak.addColorStop(0, 'rgba(120,174,231,0)')
-      streak.addColorStop(.5, 'rgba(235,241,255,.42)')
-      streak.addColorStop(1, 'rgba(120,174,231,0)')
-      context.fillStyle = streak
-      context.fillRect(-width * .35, -1, width * .7, 2)
-      context.restore()
 
       if (elapsed < 10.5) raf = requestAnimationFrame(draw)
     }
