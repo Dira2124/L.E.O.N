@@ -25,7 +25,7 @@ export type CourseOutlineDraft = {
   uncertainties: string[]
 }
 
-let apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000'
+let apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim() || 'https://l-e-o-n.onrender.com'
 while (apiBaseUrl.endsWith('/')) {
   apiBaseUrl = apiBaseUrl.slice(0, -1)
 }
