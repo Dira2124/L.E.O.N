@@ -1492,3 +1492,41 @@ body{background:#070d18}
 @media(prefers-reduced-motion:reduce){
   .leon-code-cinema .leon-twinkle{animation:none!important;opacity:.5}
 }
+
+
+/* The galaxy replaces the synthetic humanoid; no scene counter in the film. */
+.leon-code-cinema .leon-code-progress{display:none!important}
+.leon-code-cinema .leon-human-form{display:none!important}
+.leon-code-cinema .leon-spiral-galaxy{
+  position:absolute;left:50%;top:48%;width:min(94vw,1180px);height:min(78vh,760px);
+  transform:translate(-50%,-50%) scale(.72);opacity:0;
+  filter:drop-shadow(0 0 22px rgba(98,151,215,.12));
+  transition:opacity 2.6s ease,transform 7s cubic-bezier(.2,.65,.2,1);
+}
+.leon-code-cinema .leon-spiral-galaxy svg{width:100%;height:100%;overflow:visible}
+.leon-code-cinema .leon-galaxy-rotation{
+  transform-origin:450px 310px;
+  animation:leon-galaxy-turn 110s linear infinite;
+}
+@keyframes leon-galaxy-turn{to{transform:rotate(360deg)}}
+.leon-code-cinema.leon-scene-galaxy .leon-spiral-galaxy,
+.leon-code-cinema.leon-scene-awakening .leon-spiral-galaxy,
+.leon-code-cinema.leon-scene-presence .leon-spiral-galaxy,
+.leon-code-cinema.leon-scene-identity .leon-spiral-galaxy{
+  opacity:1;transform:translate(-50%,-50%) scale(1);
+}
+.leon-code-cinema.leon-scene-singularity .leon-spiral-galaxy,
+.leon-code-cinema.leon-scene-expansion .leon-spiral-galaxy{
+  opacity:.25;transform:translate(-50%,-50%) scale(2.1);
+}
+.leon-code-cinema.leon-scene-arrival .leon-spiral-galaxy{
+  opacity:.78;transform:translate(-50%,-50%) scale(1.18);
+}
+.leon-code-cinema .leon-twinkle-field{z-index:3}
+.leon-code-cinema .leon-cinema-vignette{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(2,4,10,.18) 70%,rgba(2,4,10,.72) 100%)}
+@media(max-width:640px){
+  .leon-code-cinema .leon-spiral-galaxy{width:118vw;height:66vh;top:46%}
+}
+@media(prefers-reduced-motion:reduce){
+  .leon-code-cinema .leon-galaxy-rotation{animation:none!important}
+}
