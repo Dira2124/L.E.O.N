@@ -1,13 +1,14 @@
-from typing import Protocol, Sequence
+from dataclasses import dataclass
+from typing import Literal, Protocol, Sequence
 
 from app.config import get_gemini_config
 from app.services.gemini import GeminiProvider
 
 
+@dataclass(frozen=True)
 class ConversationTurn:
-    def __init__(self, role: str, content: str):
-        self.role = role
-        self.content = content
+    role: Literal["user", "assistant"]
+    content: str
 
 
 class AIServiceError(Exception):
