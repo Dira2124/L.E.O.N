@@ -534,9 +534,9 @@ body{background:#070d18}
 .desktop-menu-panel button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:#e8e5dc;text-align:left;font:12px Inter,Arial,sans-serif;cursor:pointer}
 .desktop-menu-panel button:hover{background:rgba(201,169,106,.12)}
 .desktop-menu-panel button svg{color:#c9a96a}
-.desktop-home-content{min-height:calc(100vh - 76px);max-width:none!important;padding:2vh clamp(20px,5vw,76px) 140px!important;display:flex;flex-direction:column;justify-content:center}
+.desktop-home-content{height:calc(100dvh - 80px);min-height:calc(100vh - 80px);max-width:none!important;padding:16px clamp(20px,5vw,76px)!important;display:flex;flex-direction:column;justify-content:stretch;overflow:hidden}
 .desktop-home-content>.welcome-row,.desktop-home-content>.signal-strip,.desktop-home-content>.workload-section,.desktop-home-content>.bottom-note{display:none!important}
-.desktop-home-content>.leon-stage{width:min(100%,1320px);min-height:min(68vh,690px);margin:0 auto;align-items:center;border:1px solid rgba(201,169,106,.15);border-radius:24px;background:radial-gradient(ellipse at 78% 50%,rgba(31,57,91,.34),transparent 50%),linear-gradient(120deg,rgba(7,13,25,.66),rgba(8,18,35,.34));box-shadow:0 30px 100px rgba(0,0,0,.24);backdrop-filter:blur(8px)}
+.desktop-home-content>.leon-stage{width:min(100%,1320px);flex:1;min-height:0;height:100%;margin:0 auto;align-items:center;border:1px solid rgba(201,169,106,.15);border-radius:24px;background:radial-gradient(ellipse at 78% 50%,rgba(31,57,91,.34),transparent 50%),linear-gradient(120deg,rgba(7,13,25,.66),rgba(8,18,35,.34));box-shadow:0 30px 100px rgba(0,0,0,.24);backdrop-filter:blur(8px)}
 .desktop-home-content .command-copy{width:58%;padding:clamp(26px,4vw,58px)}
 .desktop-home-content .command-copy h2{font-size:clamp(38px,5vw,66px)}
 .desktop-home-content .leon-transcript{max-height:220px;min-height:90px}
@@ -548,8 +548,8 @@ body{background:#070d18}
 .sidebar .dock-settings:focus-visible,.sidebar .nav-item:focus-visible,.desktop-menu-button:focus-visible{outline:2px solid #c9a96a;outline-offset:3px}
 @media(max-width:760px){
   .desktop-topbar{height:66px;min-height:66px;padding:0 16px}
-  .desktop-home-content{min-height:calc(100vh - 66px);padding:2vh 14px 110px!important}
-  .desktop-home-content>.leon-stage{min-height:620px;align-items:flex-start}
+  .desktop-home-content{height:auto;min-height:calc(100dvh - 66px);padding:14px 14px 24px!important;overflow:visible}
+  .desktop-home-content>.leon-stage{flex:initial;height:auto;min-height:620px;align-items:flex-start}
   .desktop-home-content .command-copy{width:100%;padding:25px 20px;z-index:3}
   .desktop-home-content .assistant-visual{width:76%;height:55%;right:-5%;bottom:0;top:auto;opacity:.26}
   .desktop-clock strong{font-size:19px}
