@@ -51,7 +51,7 @@ begin
       end as due_instant,
       coalesce(assignments.due_at::text, assignments.due_on::text) as due_identity
     from public.assignments as assignments
-    where assignments.due_at is not null or assignments.due_on is not null
+    where (assignments.due_at is not null or assignments.due_on is not null)
       and assignments.status not in ('submitted', 'graded', 'cancelled')
   ),
   candidates as (
