@@ -52,7 +52,7 @@ export function scoreWorkItem(item:Omit<WorkItem,'score'|'reason'>, now:Date):Wo
   return {...item,score,reason}
 }
 
-export function DashboardFocus({ onOpenTasks, onOpenCalendar }: { onOpenTasks:()=>void; onOpenCalendar:()=>void }) {
+export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }: { onOpenTasks:()=>void; onOpenCalendar:()=>void; onBriefingChange:(message:string)=>void }) {
   const [tasks,setTasks]=useState<Task[]>([])
   const [assignments,setAssignments]=useState<Assignment[]>([])
   const [checklist,setChecklist]=useState<ChecklistItem[]>([])
@@ -102,14 +102,21 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar }: { onOpenTasks:()
     return [...taskItems,...assignmentItems].sort((a,b)=>b.score-a.score||((a.due??'9999').localeCompare(b.due??'9999'))).slice(0,4)
   },[tasks,assignments,checklist,day])
   const workloadLevel=(score:number)=>score>=90?'Immediate':score>=70?'High':score>=45?'Building':'On track'
+  useEffect(()=>{
+    if(loading){onBriefingChange('I’m checking your calendar and academic workload now. I’ll give you a quick picture of what’s ahead in a moment.');return}
+    const hours=(availableMinutes/60).toFixed(1)
+    const opening=nextWindow?'Your next available study time is '+availabilityLabel(nextWindow.start)+' from '+nextWindow.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' to '+nextWindow.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'I couldn’t find a free study window in the next seven days.'
+    const priorities=workload.length? 'The work needing the most attention includes '+workload.slice(0,2).map(item=>item.title+' ('+item.reason.toLowerCase()+')').join(' and ')+'.':'You have no active tasks or assignments showing in your workload.'
+    onBriefingChange('Here’s your academic snapshot: you have about '+hours+' hours of available study time over the next seven days. '+opening+' '+priorities+' Let me know if you have any questions or want help planning your time.')
+  },[loading,availableMinutes,nextWindow?.start.getTime(),nextWindow?.end.getTime(),workload.map(item=>item.id+item.reason).join('|'),onBriefingChange])
   return <aside className="dashboard-focus">
     <div className="focus-panel-heading"><div><span className="focus-kicker">YOUR ACADEMIC DAY</span><h2>In focus</h2></div><button className="focus-icon-button" onClick={()=>void load()} aria-label="Refresh schedule"><RefreshCw size={15}/></button></div>
     {error&&<p className="focus-error">{error}</p>}
+    <section className="focus-availability"><div className="focus-availability-heading"><span className="focus-availability-kicker">YOUR AVAILABLE STUDY TIME · NEXT 7 DAYS</span><CalendarDays size={17}/></div><strong className="focus-availability-total">{loading?'Calculating…':(availableMinutes/60).toFixed(1)+' hours'}</strong><p className="focus-availability-next">{loading?'Checking your calendar commitments.':nextWindow?'Next opening · '+availabilityLabel(nextWindow.start)+' · '+nextWindow.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'–'+nextWindow.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'No free study windows found in the next 7 days.'}</p><small>Estimated from your calendar and a 15-minute buffer around commitments.</small></section>
     <section className="focus-section"><div className="focus-section-title"><span><Gauge size={15}/> Workload signal</span><button onClick={onOpenTasks}>Manage work</button></div>
       {loading?<p className="focus-empty">Assessing your workload…</p>:workload.length===0?<p className="focus-empty">No active work to assess.</p>:<div className="focus-workload-list">{workload.slice(0,2).map(item=><article className="focus-workload-item" key={item.kind+item.id}><div className="focus-workload-top"><strong>{item.title}</strong><span className={'focus-workload-level '+(item.score>=70?'high':'')}>{workloadLevel(item.score)}</span></div><div className="focus-workload-meta"><span>{item.kind} · {courseName(item.course_id)}</span><span>{item.reason}</span></div><div className="focus-workload-track"><span style={{width:item.score+'%'}}/></div></article>)}</div>}
       <p className="focus-workload-note">Priority is calculated from deadline proximity, task priority and remaining checklist work.</p>
     </section>
-    <section className="focus-availability"><div><span className="focus-availability-kicker">AVAILABLE STUDY TIME · NEXT 7 DAYS</span><strong>{loading?'Calculating…':(availableMinutes/60).toFixed(1)+' hours'}</strong></div><p>{loading?'Checking calendar commitments.':nextWindow?'Next opening: '+availabilityLabel(nextWindow.start)+' · '+nextWindow.start.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'–'+nextWindow.end.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'No free study windows found in the next 7 days.'}</p><small>Based on 8 a.m.–10 p.m. study hours, fixed commitments and 15-minute buffers.</small></section>
     <section className="focus-section"><div className="focus-section-title"><span><ListTodo size={15}/> My tasks</span><button onClick={onOpenTasks}>View all</button></div>
       {loading?<p className="focus-empty">Loading your tasks…</p>:tasks.length===0?<p className="focus-empty">You're all caught up. No open tasks.</p>:<div className="focus-task-list">{tasks.slice(0,1).map(task=><article className="focus-task" key={task.id}><button onClick={()=>void complete(task.id)} aria-label={'Complete '+task.title}><Check size={13}/></button><div><strong>{task.title}</strong><small>{courseName(task.course_id)} · {dateLabel(task.due_on)}</small></div><span className={'focus-priority '+task.priority}>{task.priority}</span></article>)}</div>}
       <button className="focus-add-button" onClick={onOpenTasks}><Plus size={14}/> Manage tasks</button>
