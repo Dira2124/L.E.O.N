@@ -106,9 +106,16 @@ export function DashboardFocus({ onOpenTasks, onOpenCalendar, onBriefingChange }
       const db=getSupabaseClient()
       const {data:{user},error:userError}=await db.auth.getUser()
       if(userError||!user)throw userError??new Error('Please sign in again before adding a study session.')
-      const {data:conflicts,error:conflictError}=await db.from('calendar_events').select('id,title,starts_at,ends_at').neq('event_type','optional_commitment').lt('starts_at',end).gt('ends_at',start).limit(1)
-      if(conflictError)throw conflictError
-      if(conflicts?.length){
+      const startDate=item.start.toLocaleDateString('en-CA')
+      const endDate=new Date(item.end.getTime()+24*60*60*1000).toLocaleDateString('en-CA')
+      const [timedResult,allDayResult]=await Promise.all([
+        db.from('calendar_events').select('id,title').neq('event_type','optional_commitment').lt('starts_at',end).gt('ends_at',start).limit(1),
+        db.from('calendar_events').select('id,title').neq('event_type','optional_commitment').lt('start_date',endDate).gt('end_date_exclusive',startDate).limit(1)
+      ])
+      if(timedResult.error)throw timedResult.error
+      if(allDayResult.error)throw allDayResult.error
+      const conflicts=[...(timedResult.data??[]),...(allDayResult.data??[])]
+      if(conflicts.length){
         window.alert('This time now conflicts with “'+conflicts[0].title+'”. LEON has not added the study session. Refresh your Academic Day panel to see updated availability.')
         await load()
         return
