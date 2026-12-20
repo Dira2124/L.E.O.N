@@ -4,9 +4,9 @@ Research snapshot: 2026-12-20
 
 ## Executive decision
 
-Do not implement browser-password scraping, session-cookie reuse, undocumented student endpoints, or a guessed OAuth flow for either service. Build only against institution-approved APIs and documented user-authorized flows.
+LEON must not require a separate browser extension, companion app, or manually installed helper as part of its current student workflow. The browser-companion prototype was an exploratory experiment only and has been removed from the active implementation.
 
-The first supported integration target should be Waterloo LEARN (D2L Brightspace), subject to University of Waterloo approval and registered application credentials. Crowdmark should initially be treated as a course/assessment destination linked from LEARN, not as an independently authenticated student API integration.
+The preferred long-term path is an integration that works directly inside the LEON web app through an institution-approved, student-authorized API flow. If that is not available, LEON may support a user-initiated file import from an export that LEARN itself provides, with a preview and explicit approval before saving. Do not scrape browser sessions, collect passwords or cookies, or rely on undocumented endpoints.
 
 ## Waterloo LEARN
 
@@ -36,51 +36,25 @@ Official references:
 - Crowdmark student access to assignments and grades: https://www.crowdmark.com/help/accessing-assignments-and-grades/
 - Crowdmark API access information for authorized instructors: https://www.crowdmark.com/blog/productivity-flexibility-and-insight-from-crowdmark/
 
-## Proposed LEON integration sequence
+## WATnow technical reference
 
-1. Obtain Waterloo approval and the supported student OAuth/API registration details.
-2. Implement LEARN OAuth authorization-code flow on the backend with state/PKCE as required by the approved provider flow; keep client secrets and refresh tokens server-side, encrypt tokens at rest, and never request or store a WatIAM password.
-3. Start with least-privilege, read-only endpoints for the signed-in student's courses and assignments/deadlines. Do not import classmates' identities, rosters, private discussion content or grades unless separately approved and necessary.
-4. Normalize source records into LEON with stable (user_id, source_system, source_identifier) identity, source timestamps, last-seen metadata and explicit update behavior. Never overwrite student-created records.
-5. Add preview/approval before first import; show changed fields before updates; disconnect must revoke/delete stored credentials and provide a clear policy for already-imported copies.
-6. Investigate Crowdmark API access independently. Until written access is confirmed, support safe link-out from a LEARN course and avoid representing it as synced.
+The public WATnow repository (https://github.com/EricJujianZou/watnow) was reviewed as a technical reference. It demonstrates a browser-extension approach that reads Brightspace data through a student's authenticated browser session. This is not an integration approach LEON will require or ship in the current product. WATnow's implementation is not evidence of Waterloo endorsement, nor does it establish that every route is supported for every student account. LEON will not copy its source code or depend on its extension.
+
+## Preferred LEON implementation sequence
+
+1. Ask Waterloo IST/LEARN support for the approved student-authorized OAuth/API integration model and application registration requirements.
+2. If an approved API flow is available, implement it directly in the LEON web app with a secure backend authorization-code flow, state/PKCE as required, least-privilege read-only scopes, and server-side encrypted token storage. Never request or store a WatIAM password.
+3. If no suitable API flow is available, investigate whether LEARN offers a student-facing export format that LEON can import directly through its normal web interface. Make this a user-initiated file selection, not a separate extension.
+4. For either path, start with courses and assignment deadlines. Normalize records using stable (user_id, source_system, source_identifier) identity and never overwrite student-created records.
+5. Show a preview before first import and before applying changed fields. Make repeat imports idempotent and provide clear disconnect/removal behavior.
+6. Investigate Crowdmark access independently. Until written access is confirmed, support safe link-out from a LEARN course and avoid representing Crowdmark as synced.
 7. Add connector contract tests, ownership tests, token-refresh/revocation tests, duplicate/update tests and audit logging before enabling production sync.
 
 ## Current status and blockers
 
 - No Waterloo LEARN API client credentials or approval details are present in this repository.
+- No confirmed LEARN student export contract has been established for a direct web-app import.
 - No Crowdmark student API credentials or documented student OAuth/API contract are present.
+- The experimental browser companion has been removed and is not part of the supported product workflow.
 - No connector credentials are requested or stored by this research step.
 - The current Google Calendar integration is separate and must not be reused as an LMS authorization model.
-
-
-## Revised LEARN direction: student-authorized browser companion
-
-Research update: 2026-12-20
-
-WATnow's public repository (https://github.com/EricJujianZou/watnow) demonstrates a different technical approach from a separately registered institutional OAuth client. Its Chrome/Firefox extension reads Brightspace REST endpoints from the student's already-authenticated browser session, using same-origin requests and read-only GET methods. Its implementation includes course enrollment discovery, the content due-items feed, tool-specific fallback readers, periodic refresh, and local browser storage. Its README describes Waterloo LEARN support and optional Crowdmark student-session reads.
-
-This is useful implementation evidence, not proof of Waterloo endorsement or a guarantee that every endpoint is supported for every student account. LEON will use the pattern as a reference, independently implement its own connector, and validate every endpoint against the student's own live session. LEON will not copy WATnow source code.
-
-### First prototype committed
-
-A minimal Chrome Manifest V3 companion now lives in `integrations/learn-companion/`. It:
-
-- Runs only on `https://learn.uwaterloo.ca/*`.
-- Uses the student's existing signed-in browser tab and same-origin GET requests.
-- Reads Brightspace API versions, the current user's display name, active course enrollments, and the cross-course due-items feed.
-- Exports a versioned `leon.learn-export.v1` JSON file locally after an explicit user action.
-- Does not read passwords or cookies, upload data, or write to LEARN.
-
-This is an initial data-acquisition prototype only. It does not yet import into Supabase, perform background synchronization, implement tool-specific fallback readers, or verify all response/pagination shapes against the user's live account. The export may contain private academic information and must remain under the student's control.
-
-### Revised implementation sequence
-
-1. Verify the prototype against the user's live Waterloo LEARN session and refine API response handling using sanitized observations only.
-2. Build a LEON import preview for `leon.learn-export.v1`; show course matches, new assignments, duplicates, and changed deadlines before any database write.
-3. Persist stable source identities for courses and assignments and make repeat imports idempotent without overwriting student-created records.
-4. Add source change detection, explicit update approval, and disconnect/removal semantics.
-5. Add Brightspace tool-specific readers only where the student's own API responses confirm they are necessary and accessible.
-6. Evaluate a more seamless companion-to-LEON authenticated transfer only after the local export/import workflow is safe and proven.
-
-The previous institutional API/OAuth registration route remains an alternative that may be pursued if Waterloo provides an approved application model. It is no longer treated as a prerequisite for the initial student-controlled prototype.
