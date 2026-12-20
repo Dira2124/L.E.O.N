@@ -2,7 +2,7 @@ import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, use
 import {
   ArrowRight, CalendarDays, Check, Clock3, Command,
   ListTodo, LoaderCircle, LogOut, Menu, Moon, Plus, RotateCcw, Send,
-  Settings, Sparkles, Sun, X, GraduationCap, CircleHelp, Mic, Volume2, Square, Pause, Play
+  Settings, Sparkles, Sun, X, GraduationCap, CircleHelp, Mic, Volume2, Square, Pause, Play, BellRing
 } from 'lucide-react'
 import { AuthScreen } from './auth/AuthScreen'
 import { useAuth } from './auth/AuthContext'
@@ -11,10 +11,11 @@ import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
 import { DashboardFocus } from './components/DashboardFocus'
+import { FollowUpsPage } from './components/FollowUpsPage'
 import { getSupabaseClient } from './lib/supabase'
 import './academic.css'
 
-type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses'
+type NavItem = 'Overview' | 'Calendar' | 'My tasks' | 'Courses' | 'Follow-ups'
 type Theme = 'system' | 'light' | 'dark'
 type SpeechRecognitionAlternativeLike = { transcript: string }
 type SpeechRecognitionResultLike = { 0: SpeechRecognitionAlternativeLike; isFinal: boolean }
@@ -367,6 +368,7 @@ function App() {
     { label: 'Calendar', icon: CalendarDays },
     { label: 'My tasks', icon: ListTodo },
     { label: 'Courses', icon: GraduationCap },
+    { label: 'Follow-ups', icon: BellRing },
   ]
 
   if (loading) {
@@ -500,6 +502,7 @@ function App() {
 
           {active === 'Calendar' && user && <CalendarPage userId={user.id} accessToken={session?.access_token ?? ''} />}
           {active === 'Courses' && <AcademicWorkspace key={active} initialTab={active} />}
+          {active === 'Follow-ups' && <FollowUpsPage />}
         </div>
       </main>
 
