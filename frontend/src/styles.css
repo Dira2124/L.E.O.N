@@ -1251,3 +1251,106 @@ body{background:#070d18}
 }
 .calendar-integration-unavailable strong{font-size:12px}
 .calendar-integration-unavailable p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+
+
+/* LEON visual refinement: preserve the night-sky identity, remove ornamental UI noise. */
+:root{
+  --celestial-gold:#c4a66a;
+  --celestial-pearl:#eeeae1;
+  --celestial-midnight:#080f1c;
+}
+.app-shell{
+  background:
+    radial-gradient(ellipse at 76% 4%,rgba(43,68,103,.16),transparent 38%),
+    #080f1c;
+}
+.app-shell:before{
+  opacity:.48;
+  background:
+    radial-gradient(1px 1px at 13% 21%,rgba(232,220,190,.42) 99%,transparent),
+    radial-gradient(1px 1px at 73% 14%,rgba(232,220,190,.28) 99%,transparent),
+    radial-gradient(1px 1px at 88% 67%,rgba(232,220,190,.24) 99%,transparent),
+    radial-gradient(1px 1px at 42% 83%,rgba(232,220,190,.2) 99%,transparent);
+  background-size:320px 280px,410px 350px,370px 310px,460px 390px;
+}
+.desktop-home-content>.leon-stage{
+  border:1px solid rgba(201,169,106,.13);
+  border-radius:12px;
+  background:linear-gradient(120deg,rgba(9,17,31,.94),rgba(12,24,43,.86));
+  box-shadow:0 18px 55px rgba(0,0,0,.2);
+  backdrop-filter:none;
+}
+.desktop-home-content .dashboard-focus{
+  gap:15px;
+  padding:20px 19px;
+  border:1px solid rgba(201,169,106,.16);
+  border-radius:10px;
+  background:rgba(9,17,30,.72);
+  box-shadow:none;
+}
+.desktop-home-content .focus-panel-heading h2{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:30px;
+  font-weight:500;
+}
+.desktop-home-content .focus-kicker,
+.desktop-home-content .focus-section-title>span,
+.desktop-home-content .focus-section-title>button{
+  letter-spacing:.015em;
+}
+.desktop-home-content .focus-section-title{
+  border-color:rgba(188,203,226,.09);
+}
+.desktop-home-content .focus-task,
+.desktop-home-content .focus-event{
+  border-color:rgba(188,203,226,.08);
+}
+.desktop-home-content .focus-task strong,
+.desktop-home-content .focus-event strong{
+  font-size:12px;
+  font-weight:550;
+}
+.desktop-home-content .leon-welcome{
+  border-left:2px solid rgba(201,169,106,.58);
+  border-radius:0 5px 5px 0;
+  background:rgba(201,169,106,.045);
+}
+.desktop-home-content .briefing-heading>div>span,
+.desktop-home-content .briefing-section-label,
+.desktop-home-content .briefing-availability>div>span{
+  letter-spacing:.07em;
+}
+.desktop-home-content .leon-stage .leon-presence{
+  opacity:.68;
+}
+.desktop-home-content .leon-stage .leon-galaxy-core{
+  background:radial-gradient(circle at 42% 42%,#f2e7ce 0 6%,#c4a66a 18%,#536985 52%,#111d31 76%);
+  box-shadow:0 0 5px rgba(201,169,106,.22);
+}
+.desktop-home-content .leon-stage .leon-galaxy-ring{
+  border-color:rgba(201,169,106,.38);
+  box-shadow:none;
+}
+.command-input{
+  border-radius:7px;
+  box-shadow:none;
+}
+.command-input button{
+  border-radius:5px;
+}
+.sidebar{
+  backdrop-filter:blur(12px);
+  box-shadow:0 12px 34px rgba(0,0,0,.24);
+}
+.sidebar .nav-item.active svg{
+  filter:none;
+}
+@media(max-width:680px){
+  .desktop-home-content>.leon-stage{
+    border-radius:9px;
+    background:rgba(9,17,31,.94);
+  }
+  .desktop-home-content .dashboard-focus{
+    border-radius:8px;
+  }
+}
