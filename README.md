@@ -63,39 +63,26 @@ uvicorn app.main:app --reload
 The API will be available at http://127.0.0.1:8000.
 Interactive API documentation: http://127.0.0.1:8000/docs
 
-### Configure AI providers for the backend
+### Configure Gemini for the backend
 
-From `backend`, copy `.env.example` to `.env` only if you do not already have a
-local `.env`, then configure the provider you want LEON to use. Gemini remains
-the default:
+From `backend`, copy `.env.example` to `.env` only if you do not already
+have a local `.env`, then configure Gemini:
 
 ```env
 SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
-AI_PROVIDER=gemini
 GEMINI_MODEL=gemini-3.5-flash-lite
 GOOGLE_API_KEY=your-google-ai-studio-api-key
-
-# Optional second provider for failover:
-AI_FALLBACK_PROVIDER=openai
-OPENAI_MODEL=gpt-4.1-mini
-OPENAI_API_KEY=your-openai-api-key
 ```
 
-Use the same Supabase Project URL for `SUPABASE_URL` as
-`VITE_SUPABASE_URL`; it is public project configuration, not a secret.
-`AI_PROVIDER` selects `gemini` or `openai` and defaults to `gemini`.
-Set `AI_FALLBACK_PROVIDER` to the other provider to enable failover after
-quota, temporary service, timeout, or malformed-response errors. The fallback
-is initialized only when needed. If the primary provider cannot initialize,
-LEON attempts the configured fallback immediately. Both provider keys must
-remain exclusively in the backend environment. **Never commit `.env`, paste
-keys into source code, expose them to the frontend, or log them.** `.env`
-files are ignored by Git.
+LEON currently uses Gemini for chat. Provider alternatives and automatic
+failover are not part of the current release. Both provider credentials and
+Supabase credentials must remain exclusively in the backend environment.
+**Never commit `.env`, paste keys into source code, expose them to the
+frontend, or log them.** `.env` files are ignored by Git.
 
-The key-free provider configuration check is
-`GET http://127.0.0.1:8000/api/health/ai`. The legacy Gemini-only check remains
-available at `GET http://127.0.0.1:8000/api/health/gemini`. Chat requests use
+The key-free Gemini configuration check is
+`GET http://127.0.0.1:8000/api/health/gemini`. Chat requests use
 `POST http://127.0.0.1:8000/api/ai/chat` with JSON such as:
 
 ```json
