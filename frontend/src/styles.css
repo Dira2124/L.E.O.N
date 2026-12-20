@@ -970,3 +970,31 @@ body{background:#070d18}
 .focus-availability p,.focus-availability small{margin:0;color:#aab5c8;font:9px/1.45 Inter,Arial,sans-serif}
 .focus-availability small{color:#77879c}
 @media(max-width:760px){.desktop-home-content .focus-availability{padding:7px 9px;gap:3px}.desktop-home-content .focus-availability>div strong{font-size:14px}.desktop-home-content .focus-availability p,.desktop-home-content .focus-availability small{font-size:8px}}
+
+
+/* Make available study time the first, most legible academic-day signal. */
+.desktop-home-content .dashboard-focus .focus-availability{
+  order:-1;gap:8px;padding:15px 16px;border:1px solid rgba(201,169,106,.34);
+  border-radius:13px;background:linear-gradient(135deg,rgba(201,169,106,.13),rgba(17,30,51,.72));
+}
+.desktop-home-content .focus-availability-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.desktop-home-content .focus-availability-heading svg{color:#d7b977}
+.desktop-home-content .focus-availability-kicker{font-size:9px;letter-spacing:.13em}
+.desktop-home-content .focus-availability-total{display:block;color:#f4ead4;font:500 clamp(30px,3vw,40px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.02em}
+.desktop-home-content .focus-availability-next{margin:0;color:#e7e0d1;font:500 11px/1.45 Inter,Arial,sans-serif}
+.desktop-home-content .focus-availability small{font-size:9px;color:#9ba9bc}
+.desktop-home-content .leon-welcome{
+  display:flex!important;align-items:flex-start;gap:12px;padding:17px 18px;
+  border:1px solid rgba(201,169,106,.25);border-radius:12px;
+  background:linear-gradient(135deg,rgba(201,169,106,.10),rgba(17,30,51,.76));
+}
+.desktop-home-content .leon-welcome>svg{flex:0 0 auto;margin-top:2px;color:#d7b977}
+.desktop-home-content .leon-welcome p{margin:0;color:#e1e5ed;font:500 12px/1.75 Inter,Arial,sans-serif}
+@media(max-width:760px){
+  .desktop-home-content .dashboard-focus .focus-availability{padding:11px 12px;gap:6px}
+  .desktop-home-content .focus-availability-total{font-size:30px}
+  .desktop-home-content .focus-availability-next{font-size:10px}
+  .desktop-home-content .focus-availability small{font-size:8px}
+  .desktop-home-content .leon-welcome{padding:12px;gap:9px}
+  .desktop-home-content .leon-welcome p{font-size:10px;line-height:1.6}
+}
