@@ -10,7 +10,7 @@ import { LeonApiError, sendLeonMessage, type LeonChatTurn } from './lib/leonApi'
 import { LeonIntro } from './components/cinematic/LeonIntro'
 import { CalendarPage } from './components/calendar/CalendarPage'
 import { AcademicWorkspace } from './components/AcademicWorkspace'
-import { DashboardFocus } from './components/DashboardFocus'
+import { DashboardFocus, type AcademicBriefingData } from './components/DashboardFocus'
 import { FollowUpsPage } from './components/FollowUpsPage'
 import { getSupabaseClient } from './lib/supabase'
 import './academic.css'
@@ -67,8 +67,8 @@ function App() {
   const [tasksError, setTasksError] = useState('')
   const [message, setMessage] = useState('')
   const [chat, setChat] = useState<ChatMessage[]>([])
-  const [academicBriefing, setAcademicBriefing] = useState('I’m checking your calendar and academic workload now. I’ll give you a quick picture of what’s ahead in a moment.')
-  const updateAcademicBriefing = useCallback((value:string) => setAcademicBriefing(value), [])
+  const [academicBriefing, setAcademicBriefing] = useState<AcademicBriefingData>({loading:true,availableHours:'',nextOpening:'',priorities:[],recommendations:[]})
+  const updateAcademicBriefing = useCallback((value:AcademicBriefingData) => setAcademicBriefing(value), [])
   const [thinking, setThinking] = useState(false)
   const [responding, setResponding] = useState(false)
   const [listening, setListening] = useState(false)
@@ -437,7 +437,17 @@ function App() {
                     <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
                   </div>
                   <div className="leon-transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with LEON">
-                    {chat.length === 0 && <div className="leon-welcome"><Sparkles size={16}/><p>{academicBriefing}</p></div>}
+                    {chat.length === 0 && <div className="leon-welcome academic-briefing">
+                      <div className="briefing-heading"><Sparkles size={17}/><div><span>YOUR DAILY BRIEFING</span><strong>Here’s what’s ahead.</strong></div></div>
+                      {academicBriefing.loading?<p className="briefing-loading">I’m checking your calendar and academic workload…</p>:<>
+                        <div className="briefing-availability"><div><span>AVAILABLE STUDY TIME</span><strong>{academicBriefing.availableHours} <small>hours</small></strong></div><p><CalendarDays size={14}/>{academicBriefing.nextOpening}</p></div>
+                        <div className="briefing-columns">
+                          <section className="briefing-priorities"><span className="briefing-section-label">NEEDS YOUR ATTENTION</span>{academicBriefing.priorities.length?academicBriefing.priorities.map((item,index)=><div className="briefing-priority" key={index}><i>{index+1}</i><strong>{item}</strong></div>):<p>You’re all caught up.</p>}</section>
+                          <section className="briefing-suggestions"><span className="briefing-section-label">SUGGESTED STUDY SESSIONS</span>{academicBriefing.recommendations.length?academicBriefing.recommendations.map(item=><div className="briefing-suggestion" key={item.id}><strong>{item.title}</strong><small>{item.when}</small></div>):<p>No study sessions suggested yet.</p>}</section>
+                        </div>
+                        <p className="briefing-footer">These are planning suggestions only. Nothing has been added to your calendar. Ask me anything or tell me what you’d like to work on.</p>
+                      </>}
+                    </div>}
                     {chat.map(turn => (
                       <article key={turn.id} className={`chat-turn ${turn.role} ${turn.state}`}>
                         <div className="chat-turn-meta"><span>{turn.role === 'assistant' ? 'LEON' : 'YOU'}</span>{turn.state === 'sending' && <small>Sending…</small>}{turn.state === 'failed' && <small>Not delivered</small>}</div>
