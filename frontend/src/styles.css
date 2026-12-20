@@ -1130,3 +1130,19 @@ body{background:#070d18}
   .desktop-home-content .leon-transcript{max-height: min(48vh,440px)!important;min-height:240px!important;margin:0!important}
   .desktop-home-content .leon-input{max-width:none!important}
 }
+
+
+/* Use the full stage width for the conversation; no unused second grid track. */
+@media(min-width:761px){
+  .desktop-home-content>.leon-stage{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .desktop-home-content>.leon-stage>.command-copy{
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  .desktop-home-content>.leon-stage .conversation-toolbar,
+  .desktop-home-content>.leon-stage .leon-transcript,
+  .desktop-home-content>.leon-stage .leon-input{
+    width:100%!important;max-width:none!important;
+  }
+}
