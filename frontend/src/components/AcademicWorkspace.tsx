@@ -1,7 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
-import { CalendarDays, Check, GraduationCap, ListTodo, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { CalendarDays, Check, ClipboardCheck, GraduationCap, ListTodo, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { getSupabaseClient } from '../lib/supabase'
-import { CourseOutlineImporter } from './CourseOutlineImporter'
+import { CourseOutlineImporter } from './CourseOutlineImporter'\nimport { AssignmentProgressPanel } from './AssignmentProgressPanel'
 
 type Course = { id: string; course_code: string | null; title: string; section: string | null; instructor: string | null }
 type Task = { id: string; title: string; description: string | null; status: string; priority: string; course_id: string | null; due_on: string | null; created_at: string }
@@ -23,7 +23,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
   const [editing, setEditing] = useState<string | null>(null)
   const [form, setForm] = useState(blank)
   const [showForm, setShowForm] = useState(false)
-  const [showImporter, setShowImporter] = useState(false)
+  const [showImporter, setShowImporter] = useState(false)\n  const [progressAssignment, setProgressAssignment] = useState<Assignment | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -165,7 +165,7 @@ export function AcademicWorkspace({ initialTab }: { initialTab: 'My tasks' | 'Ca
     {loading ? <div className="academic-loading"><LoaderCircle className="thinking-spinner"/> Loading your data…</div> : rows.length === 0 ? <div className="empty-panel"><CalendarDays size={25}/><h2>No {title.toLowerCase()} yet</h2><p>Add your first {title.slice(0,-1).toLowerCase()} to start building your academic workspace.</p></div> : <div className="academic-list">{rows.map(item => <article className="academic-row" key={item.id}>
       {tab === 'tasks' && <button className={'task-check ' + (item.status === 'completed' ? 'checked' : '')} onClick={() => void complete(item)} aria-label="Toggle completion">{item.status === 'completed' && <Check size={12}/>}</button>}
       <div className="academic-row-main"><strong className={item.status === 'completed' ? 'completed-text' : ''}>{item.course_code ? item.course_code + ' · ' : ''}{item.title}</strong><small>{tab === 'courses' ? [item.section && 'Section ' + item.section, item.instructor].filter(Boolean).join(' · ') || 'Course' : [courses.find(c => c.id === item.course_id)?.course_code, dateLabel(item), item.priority && 'Priority: ' + item.priority, item.status?.replace('_',' ')].filter(Boolean).join(' · ')}</small>{item.description && <p>{item.description}</p>}</div>
-      {tab === 'tasks' && item.due_on && <button className="academic-calendar-action" onClick={() => void addTaskToCalendar(item)} title="Add deadline to calendar"><CalendarDays size={14}/> Calendar</button>}<button className="academic-icon-action" onClick={() => startEdit(item)} aria-label="Edit"><Pencil size={15}/></button><button className="academic-icon-action danger" onClick={() => tab === 'courses' ? void removeCourse(item as Course) : void remove(table,item.id)} aria-label={tab === 'courses' ? 'Delete course and all linked records' : 'Delete'} disabled={saving}><Trash2 size={15}/></button>
+      {tab === 'tasks' && item.due_on && <button className="academic-calendar-action" onClick={() => void addTaskToCalendar(item)} title="Add deadline to calendar"><CalendarDays size={14}/> Calendar</button>}{tab === 'assignments' && <button className="academic-calendar-action" onClick={() => setProgressAssignment(item as Assignment)} title="Manage assignment progress"><ClipboardCheck size={14}/> Progress</button>}<button className="academic-icon-action" onClick={() => startEdit(item)} aria-label="Edit"><Pencil size={15}/></button><button className="academic-icon-action danger" onClick={() => tab === 'courses' ? void removeCourse(item as Course) : void remove(table,item.id)} aria-label={tab === 'courses' ? 'Delete course and all linked records' : 'Delete'} disabled={saving}><Trash2 size={15}/></button>
     </article>)}</div>}
   </section>
 }
