@@ -375,7 +375,6 @@ function App() {
     { label: 'My tasks', icon: ListTodo },
     { label: 'Courses', icon: GraduationCap },
     { label: 'Follow-ups', icon: BellRing },
-    { label: 'Notifications', icon: BellRing },
   ]
 
   if (loading) {
@@ -419,9 +418,15 @@ function App() {
             <div className="desktop-location"><strong>{active === 'Overview' ? 'L.E.O.N' : active.toUpperCase()}</strong></div>
 
           </div>
-          <div className="desktop-clock" aria-label="Current local date and time">
-            <span>{new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }).format(clockNow).toUpperCase()}</span>
-            <strong>{new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit' }).format(clockNow)}</strong>
+          <div className="desktop-topbar-right">
+            <button type="button" className={`header-notifications ${active === 'Notifications' ? 'active' : ''}`} onClick={() => setActive('Notifications')} aria-label="Open notifications" aria-current={active === 'Notifications' ? 'page' : undefined} title="Notifications">
+              <BellRing size={18}/>
+              <span>Notifications</span>
+            </button>
+            <div className="desktop-clock" aria-label="Current local date and time">
+              <span>{new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }).format(clockNow).toUpperCase()}</span>
+              <strong>{new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit' }).format(clockNow)}</strong>
+            </div>
           </div>
         </header>
 
