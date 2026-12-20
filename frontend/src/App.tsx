@@ -397,11 +397,10 @@ function App() {
               <Icon size={19}/><span>{label === 'Overview' ? 'LEON' : label === 'My tasks' ? 'Tasks' : label}</span>
             </button>
           ))}
-          <button className="nav-item dock-settings" onClick={() => setSettingsOpen(true)} aria-label="Open settings"><Settings size={19}/><span>Settings</span></button>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-note"><Sparkles size={15}/><p>Think clearly.<br/><strong>Move with intention.</strong></p></div>
-          <button className="nav-item settings-link" onClick={() => setSettingsOpen(true)}><Settings size={17}/><span>Appearance</span></button>
+          <button className="nav-item settings-link" onClick={() => setSettingsOpen(true)} aria-label="Open settings"><Settings size={17}/><span>Settings</span></button>
           <button className="nav-item signout-link" onClick={() => void handleSignOut()}><LogOut size={17}/><span>Sign out</span></button>
           {logoutError && <p className="logout-error" role="alert">{logoutError}</p>}
           <div className="profile"><div className="avatar">{user.email?.slice(0, 1).toUpperCase() ?? 'S'}</div><div><strong>{user.email ?? 'Student account'}</strong><small>Personal workspace</small></div></div>
@@ -474,7 +473,6 @@ function App() {
                   </form>
                   {voiceError && <p className="voice-feedback" role="status">{voiceError}</p>}
                   {listening && <p className="voice-feedback voice-live">Listening. Your words will appear in the message field for review.</p>}
-                  {availableVoices.length > 0 && <div className="voice-settings-row"><label htmlFor="leon-voice-select">Reading voice</label><select id="leon-voice-select" value={voiceName} onChange={event => setVoiceName(event.target.value)}><option value="">Default voice</option>{availableVoices.map(voice => <option key={voice.voiceURI} value={voice.name}>{voice.name} ({voice.lang})</option>)}</select><button type="button" onClick={toggleSpeechPause} disabled={!window.speechSynthesis?.speaking} aria-label={speechPaused ? 'Resume speech' : 'Pause speech'}>{speechPaused ? <Play size={14}/> : <Pause size={14}/>}</button><button type="button" onClick={stopSpeech} aria-label="Stop speech"><Square size={13}/></button></div>}
                 </div>
                 <DashboardFocus onOpenTasks={() => setActive('My tasks')} onOpenCalendar={() => setActive('Calendar')} onBriefingChange={updateAcademicBriefing} />
               </section>
