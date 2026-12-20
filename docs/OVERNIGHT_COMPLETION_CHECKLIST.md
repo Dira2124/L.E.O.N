@@ -21,10 +21,10 @@ This is the active delivery checklist for closing the larger gaps in the LEON AI
 - [ ] Plan refresh when deadlines, workload or availability change (Supabase Realtime subscriptions and refresh-on-focus/visibility implemented; awaiting manual verification).
 
 ## C. Proactive intelligence
-- [ ] Scheduled background checks for upcoming/changed deadlines and overdue work.
-- [x] Notification-level deduplication enforced by a unique per-user source key; automated change detection remains pending.
+- [ ] Scheduled background checks for upcoming deadlines, overdue assignments and due/overdue follow-ups (database function and five-minute Supabase Cron job committed; awaiting migration application and live verification).
+- [x] Notification-level deduplication enforced by a unique per-user source key; deadline changes generate a new reminder identity when the due value changes.
 - [x] In-app notification inbox with unread/read/dismiss states.
-- [x] Configurable reminder lead times and quiet hours (preferences persistence verified; scheduler enforcement remains pending).
+- [ ] Configurable reminder lead times and quiet hours (preference persistence verified; scheduled generator now enforces both, awaiting live verification).
 - [ ] Permission gates for every consequential action.
 
 ## D. University integrations
