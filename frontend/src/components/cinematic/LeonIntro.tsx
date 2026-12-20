@@ -1,104 +1,217 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface Props { onComplete: () => void }
 
-const scenes = [
-  { name: 'void', duration: 4200, caption: '' },
-  { name: 'galaxy', duration: 6500, caption: '' },
-  { name: 'awakening', duration: 6500, caption: '' },
-  { name: 'presence', duration: 6500, caption: '' },
-  { name: 'identity', duration: 6500, caption: 'LEON' },
-  { name: 'singularity', duration: 6500, caption: '' },
-  { name: 'expansion', duration: 6500, caption: '' },
-  { name: 'arrival', duration: 5000, caption: 'LEON' },
-]
-
-// Stable positions keep the starfield varied without relying on image assets.
-const stars = Array.from({ length: 118 }, (_, i) => ({
-  left: (i * 47.37 + (i % 7) * 11.8) % 100,
-  top: (i * 31.73 + (i % 11) * 8.4) % 100,
-  size: i % 19 === 0 ? 3.1 : i % 7 === 0 ? 2.1 : i % 3 === 0 ? 1.45 : 0.85,
-  delay: -((i * 1.73) % 8),
-  duration: 2.8 + ((i * 1.19) % 5.5),
-  warm: i % 9 === 0,
-}))
+type Particle = {
+  radius: number
+  angle: number
+  arm: number
+  spread: number
+  size: number
+  alpha: number
+  hue: number
+  depth: number
+}
 
 export function LeonIntro({ onComplete }: Props) {
-  const [scene, setScene] = useState(0)
-  const current = scenes[scene]
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [showTitle, setShowTitle] = useState(false)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d', { alpha: false })
+    if (!canvas || !context) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
       onComplete()
       return
     }
-    const timer = window.setTimeout(() => {
-      if (scene === scenes.length - 1) onComplete()
-      else setScene(value => value + 1)
-    }, current.duration)
-    return () => window.clearTimeout(timer)
-  }, [scene, current.duration, onComplete])
+
+    let frame = 0
+    let raf = 0
+    let width = 0
+    let height = 0
+    let dpr = 1
+    const started = performance.now()
+    const random = (seed: number) => {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453
+      return x - Math.floor(x)
+    }
+
+    const particles: Particle[] = Array.from({ length: 6200 }, (_, i) => {
+      const arm = Math.floor(random(i + 3) * 3)
+      const radius = Math.pow(random(i + 17), .72)
+      return {
+        radius,
+        angle: arm * Math.PI * 2 / 3 + radius * 8.4 + (random(i + 31) - .5) * .62,
+        arm,
+        spread: (random(i + 47) - .5) * (.08 + radius * .22),
+        size: .35 + random(i + 61) * (radius < .18 ? 1.7 : 1.05),
+        alpha: .12 + random(i + 79) * .68,
+        hue: random(i + 97),
+        depth: (random(i + 113) - .5) * .22,
+      }
+    })
+
+    const stars = Array.from({ length: 260 }, (_, i) => ({
+      x: random(i + 1001), y: random(i + 1301),
+      r: .35 + random(i + 1601) * 1.25,
+      phase: random(i + 1901) * Math.PI * 2,
+      speed: .45 + random(i + 2201) * 1.2,
+      warm: random(i + 2501) > .88,
+    }))
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      canvas.style.width = width + 'px'
+      canvas.style.height = height + 'px'
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    resize()
+    window.addEventListener('resize', resize)
+
+    const draw = (now: number) => {
+      const elapsed = (now - started) / 1000
+      const progress = Math.min(1, elapsed / 10.5)
+      const ease = 1 - Math.pow(1 - progress, 3)
+      const cx = width * .5
+      const cy = height * .49
+      const scale = Math.min(width / 1150, height / 760) * (0.82 + ease * .2)
+      const rotation = elapsed * .035
+
+      context.fillStyle = '#030712'
+      context.fillRect(0, 0, width, height)
+
+      // Deep-space haze: broad, low-contrast layers rather than hard graphic shapes.
+      const haze = (x: number, y: number, radius: number, color: string) => {
+        const g = context.createRadialGradient(x, y, 0, x, y, radius)
+        g.addColorStop(0, color)
+        g.addColorStop(1, 'rgba(3,7,18,0)')
+        context.fillStyle = g
+        context.fillRect(x - radius, y - radius, radius * 2, radius * 2)
+      }
+      haze(cx - width * .2, cy - height * .12, width * .7, 'rgba(22,65,125,.22)')
+      haze(cx + width * .23, cy + height * .16, width * .58, 'rgba(27,73,136,.17)')
+      haze(cx, cy, Math.max(width, height) * .62, 'rgba(8,24,48,.22)')
+
+      // Distant stars with subtle independent scintillation.
+      stars.forEach((star, i) => {
+        const twinkle = .35 + .65 * (0.5 + .5 * Math.sin(elapsed * star.speed + star.phase))
+        const x = star.x * width
+        const y = star.y * height
+        context.globalAlpha = twinkle * (star.warm ? .68 : .82)
+        context.fillStyle = star.warm ? '#e7d4ad' : '#d7e8ff'
+        context.beginPath()
+        context.arc(x, y, star.r * (star.r > 1.1 ? 1.12 : 1), 0, Math.PI * 2)
+        context.fill()
+        if (star.r > 1.25 && twinkle > .82) {
+          context.globalAlpha = twinkle * .22
+          context.fillRect(x - 4, y - .35, 8, .7)
+          context.fillRect(x - .35, y - 4, .7, 8)
+        }
+      })
+      context.globalAlpha = 1
+
+      context.save()
+      context.translate(cx, cy)
+      context.rotate(rotation)
+      context.scale(scale, scale * .43)
+
+      // Diffuse outer halo and a softly flattened galactic disk.
+      const halo = context.createRadialGradient(0, 0, 8, 0, 0, 420)
+      halo.addColorStop(0, 'rgba(210,229,255,.34)')
+      halo.addColorStop(.12, 'rgba(82,139,205,.22)')
+      halo.addColorStop(.48, 'rgba(39,91,157,.11)')
+      halo.addColorStop(1, 'rgba(9,24,48,0)')
+      context.fillStyle = halo
+      context.beginPath()
+      context.arc(0, 0, 420, 0, Math.PI * 2)
+      context.fill()
+
+      // Thousands of stars and dust grains form three swept spiral arms.
+      particles.forEach((p, i) => {
+        const r = 18 + p.radius * 350
+        const a = p.angle + p.spread + rotation * (1.1 - p.radius * .65)
+        const x = Math.cos(a) * r
+        const y = Math.sin(a) * r + p.depth * r
+        const inner = p.radius < .2
+        const color = p.hue > .82 ? '226,207,170' : p.hue > .48 ? '175,207,244' : '115,169,225'
+        context.globalAlpha = p.alpha * (inner ? .72 : .54) * (1 - p.radius * .38)
+        context.fillStyle = `rgba(${color},${context.globalAlpha})`
+        context.beginPath()
+        context.arc(x, y, p.size * (inner ? 1.25 : 1), 0, Math.PI * 2)
+        context.fill()
+      })
+      context.globalAlpha = 1
+
+      // Fine luminous streams trace the arms, softened with multiple passes.
+      for (let arm = 0; arm < 3; arm++) {
+        for (let pass = 0; pass < 3; pass++) {
+          context.beginPath()
+          for (let j = 0; j <= 150; j++) {
+            const t = j / 150
+            const radius = 34 + t * 320
+            const angle = arm * Math.PI * 2 / 3 + t * 8.4
+            const x = Math.cos(angle) * radius
+            const y = Math.sin(angle) * radius
+            if (j === 0) context.moveTo(x, y)
+            else context.lineTo(x, y)
+          }
+          context.strokeStyle = pass === 0 ? 'rgba(157,198,241,.12)' : pass === 1 ? 'rgba(104,157,215,.08)' : 'rgba(232,219,190,.045)'
+          context.lineWidth = pass === 0 ? 17 : pass === 1 ? 34 : 56
+          context.lineCap = 'round'
+          context.stroke()
+        }
+      }
+      context.restore()
+
+      // Bright, compact nucleus with restrained bloom.
+      const coreRadius = Math.min(width, height) * (.045 + ease * .009)
+      const core = context.createRadialGradient(cx, cy, 0, cx, cy, coreRadius * 4.6)
+      core.addColorStop(0, 'rgba(255,250,236,.98)')
+      core.addColorStop(.08, 'rgba(222,235,255,.92)')
+      core.addColorStop(.25, 'rgba(143,190,240,.4)')
+      core.addColorStop(1, 'rgba(75,133,200,0)')
+      context.fillStyle = core
+      context.beginPath()
+      context.arc(cx, cy, coreRadius * 4.6, 0, Math.PI * 2)
+      context.fill()
+
+      // A subtle cinematic lens streak, not a hard outlined ring.
+      context.save()
+      context.translate(cx, cy)
+      context.scale(1, .16)
+      const streak = context.createLinearGradient(-width * .35, 0, width * .35, 0)
+      streak.addColorStop(0, 'rgba(120,174,231,0)')
+      streak.addColorStop(.5, 'rgba(235,241,255,.42)')
+      streak.addColorStop(1, 'rgba(120,174,231,0)')
+      context.fillStyle = streak
+      context.fillRect(-width * .35, -1, width * .7, 2)
+      context.restore()
+
+      if (elapsed < 10.5) raf = requestAnimationFrame(draw)
+    }
+
+    raf = requestAnimationFrame(draw)
+    const titleTimer = window.setTimeout(() => setShowTitle(true), 7900)
+    const finishTimer = window.setTimeout(onComplete, 10500)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(titleTimer)
+      window.clearTimeout(finishTimer)
+      window.removeEventListener('resize', resize)
+    }
+  }, [onComplete])
 
   return (
-    <div className={`leon-cinematic leon-code-cinema leon-scene-${current.name}`} role="dialog" aria-label="LEON cinematic opening">
-      <div className="leon-cosmos" aria-hidden="true">
-        <div className="leon-nebula leon-nebula-one" />
-        <div className="leon-nebula leon-nebula-two" />
-        <div className="leon-galaxy-core" />
-        <div className="leon-starfield leon-starfield-far" />
-        <div className="leon-starfield leon-starfield-near" />
-        <div className="leon-twinkle-field">
-          {stars.map((star, i) => (
-            <i key={i} className={star.warm ? 'leon-twinkle is-warm' : 'leon-twinkle'} style={{
-              left: `${star.left}%`, top: `${star.top}%`,
-              width: star.size, height: star.size,
-              animationDelay: `${star.delay}s`, animationDuration: `${star.duration}s`,
-            }} />
-          ))}
-        </div>
-        <div className="leon-spiral-galaxy" aria-hidden="true">
-          <svg viewBox="0 0 900 620" role="presentation">
-            <defs>
-              <radialGradient id="leonGalaxyNucleus">
-                <stop offset="0" stopColor="#fff8e8" stopOpacity="1" />
-                <stop offset=".12" stopColor="#e8d8b4" stopOpacity=".95" />
-                <stop offset=".32" stopColor="#8fb7e6" stopOpacity=".5" />
-                <stop offset="1" stopColor="#5c8bc7" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="leonGalaxyDust" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#d9eaff" stopOpacity="0" />
-                <stop offset=".45" stopColor="#8eb9ed" stopOpacity=".58" />
-                <stop offset=".78" stopColor="#d9c49a" stopOpacity=".36" />
-                <stop offset="1" stopColor="#d9eaff" stopOpacity="0" />
-              </linearGradient>
-              <filter id="leonGalaxyBlur"><feGaussianBlur stdDeviation="18" /></filter>
-            </defs>
-            <ellipse cx="450" cy="310" rx="340" ry="112" fill="#578ac8" opacity=".12" filter="url(#leonGalaxyBlur)" />
-            <g className="leon-galaxy-rotation" fill="none" stroke="url(#leonGalaxyDust)" strokeLinecap="round">
-              <path d="M450 310 C510 278 590 278 650 310 C730 353 706 423 630 445 C520 477 390 432 340 355 C285 270 360 170 475 151 C625 126 785 226 800 340" strokeWidth="31" opacity=".32"/>
-              <path d="M450 310 C390 342 310 342 250 310 C170 267 194 197 270 175 C380 143 510 188 560 265 C615 350 540 450 425 469 C275 493 115 393 100 279" strokeWidth="25" opacity=".3"/>
-              <path d="M450 310 C520 250 620 245 700 290 C770 330 765 390 700 425" strokeWidth="8" opacity=".7"/>
-              <path d="M450 310 C380 370 280 375 200 330 C130 290 135 230 200 195" strokeWidth="7" opacity=".64"/>
-              <path d="M450 310 C485 270 540 260 585 280 C635 302 632 350 590 373 C525 409 430 382 400 325 C365 258 420 207 490 205" strokeWidth="3" opacity=".85"/>
-            </g>
-            <circle cx="450" cy="310" r="92" fill="url(#leonGalaxyNucleus)" />
-            <circle cx="450" cy="310" r="9" fill="#fff9ed" opacity=".95" />
-            <g fill="#dceaff">
-              <circle cx="190" cy="226" r="2.2"/><circle cx="245" cy="390" r="1.5"/><circle cx="325" cy="178" r="2"/>
-              <circle cx="625" cy="190" r="1.8"/><circle cx="710" cy="340" r="2.3"/><circle cx="565" cy="448" r="1.7"/>
-              <circle cx="360" cy="450" r="1.2"/><circle cx="755" cy="250" r="1.4"/><circle cx="275" cy="280" r="1.3"/>
-            </g>
-          </svg>
-        </div>
-        <div className="leon-orbit leon-orbit-a" />
-        <div className="leon-orbit leon-orbit-b" />
-        <div className="leon-orbit leon-orbit-c" />
-        <div className="leon-sunburst" />
-      </div>
-      <div className="leon-cinema-vignette" aria-hidden="true" />
-      {current.caption && <div className="leon-code-wordmark">{current.caption}</div>}
-      {scene === 3 && <div className="leon-code-subtitle">A new way to find your direction</div>}
-      {scene === 7 && <div className="leon-code-subtitle">LEARNING ENGINE FOR ORGANIZATION &amp; NAVIGATION</div>}
+    <div className="leon-cinematic leon-pro-cinema" role="dialog" aria-label="LEON cinematic opening">
+      <canvas ref={canvasRef} className="leon-pro-canvas" aria-hidden="true" />
+      <div className={`leon-pro-wordmark${showTitle ? ' is-visible' : ''}`} aria-label="LEON">LEON</div>
       <button type="button" className="intro-skip" onClick={onComplete}>SKIP</button>
     </div>
   )
