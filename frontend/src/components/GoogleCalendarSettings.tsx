@@ -45,6 +45,8 @@ export function GoogleCalendarSettings({ accessToken }: { accessToken: string })
   }
 
   async function sync() {
+    const approved = window.confirm('Import or update Google Calendar events in LEON for the next 90 days? This reads your Google Calendar and updates the imported copies in LEON. It will not change events in Google Calendar.')
+    if (!approved) return
     setBusy(true); setNotice('')
     try {
       const start = new Date()
