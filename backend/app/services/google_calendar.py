@@ -17,7 +17,7 @@ from fastapi import HTTPException
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 GOOGLE_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
-SCOPES = "https://www.googleapis.com/auth/calendar.events"
+SCOPES = "https://www.googleapis.com/auth/calendar.events.readonly"
 
 
 def _required(name: str) -> str:
@@ -170,7 +170,7 @@ async def connection_status(user_id: str) -> dict[str, bool]:
     if not token:
         return {"connected": False, "can_write": False}
     granted = str(token.get("scope", ""))
-    return {"connected": True, "can_write": "https://www.googleapis.com/auth/calendar.events" in granted}
+    return {"connected": True, "can_write": False, "read_only": "https://www.googleapis.com/auth/calendar.events.readonly" in granted, "requires_reconnect": "https://www.googleapis.com/auth/calendar.events" in granted and "https://www.googleapis.com/auth/calendar.events.readonly" not in granted}
 
 
 async def disconnect(user_id: str) -> None:
@@ -236,29 +236,3 @@ async def import_events(user_id: str, time_min: str, time_max: str) -> int:
         if response.is_error:
             raise HTTPException(502, "Google events were retrieved but could not be imported into LEON.")
     return len(rows)
-
-async def create_study_event(user_id: str, title: str, starts_at: str, ends_at: str, plan_key: str, description: str, timezone_id: str) -> dict[str, Any]:
-    access_token, token = await _fresh_access_token(user_id)
-    granted = str(token.get('scope', ''))
-    if 'https://www.googleapis.com/auth/calendar.events' not in granted:
-        raise HTTPException(403, 'Reconnect Google Calendar and approve event-management permission before adding study sessions.')
-    event_id = hashlib.sha256((user_id + ':' + plan_key).encode()).hexdigest()[:32]
-    payload = {'id': event_id, 'summary': title[:500], 'description': (description + '\n\nCreated by LEON.').strip()[:8000], 'start': {'dateTime': starts_at, 'timeZone': timezone_id}, 'end': {'dateTime': ends_at, 'timeZone': timezone_id}}
-    headers = {'Authorization': f'Bearer {access_token}', 'Content-Type': 'application/json'}
-    async with httpx.AsyncClient(timeout=30) as client:
-        response = await client.post(GOOGLE_EVENTS_URL, headers=headers, json=payload)
-        if response.status_code == 409:
-            existing = await client.get(GOOGLE_EVENTS_URL + '/' + event_id, headers=headers)
-            if existing.is_error:
-                raise HTTPException(502, 'Google Calendar already contains this plan, but LEON could not verify it.')
-            event = existing.json()
-        elif response.is_error:
-            raise HTTPException(502, 'Google Calendar could not save the approved study session.')
-        else:
-            event = response.json()
-    row = {'user_id': user_id, 'title': title[:500], 'description': description + '\nLEON_PLAN_KEY:' + plan_key, 'event_type': 'flexible_session', 'starts_at': starts_at, 'ends_at': ends_at, 'timezone_id': timezone_id, 'source_kind': 'external_integration', 'source_system': 'google_calendar', 'source_identifier': event_id, 'created_by_kind': 'external_integration', 'last_modified_by_kind': 'external_integration'}
-    async with httpx.AsyncClient(timeout=30) as client:
-        saved = await client.post(_required('SUPABASE_URL').rstrip('/') + '/rest/v1/calendar_events', params={'on_conflict': 'user_id,source_system,source_identifier'}, headers={**_db_headers(), 'Prefer': 'resolution=merge-duplicates,return=minimal'}, json=row)
-    if saved.is_error:
-        raise HTTPException(502, 'The event was created in Google Calendar, but LEON could not update its local calendar. Sync Google Calendar to import it.')
-    return {'event_id': event_id, 'already_exists': False, 'html_link': event.get('htmlLink')}
