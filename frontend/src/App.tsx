@@ -437,7 +437,7 @@ function App() {
                 <div className="command-copy">
                   
                   <div className="conversation-toolbar">
-                    <span className="conversation-label"><Sparkles size={14}/> YOUR CONVERSATION</span>
+                    <span className="conversation-label"><Sparkles size={14}/> YOUR WORKSPACE</span>
                     <div className="conversation-layout-controls">
                       <button type="button" className="layout-toggle" onClick={()=>setAcademicDayCollapsed(value=>!value)} aria-expanded={!academicDayCollapsed}>{academicDayCollapsed?'Show Academic Day':'Hide Academic Day'}</button>
                       <button className="new-conversation" onClick={startNewConversation} disabled={thinking} aria-label="Start a new conversation"><RotateCcw size={14}/><span>New chat</span></button>
@@ -445,7 +445,7 @@ function App() {
                   </div>
                   <div className="leon-transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with LEON">
                     {chat.length === 0 && <div className="leon-welcome academic-briefing">
-                      <div className="briefing-heading"><Sparkles size={17}/><div><span>YOUR DAILY BRIEFING</span><strong>Here’s what’s ahead.</strong></div></div>
+                      <div className="briefing-heading"><Sparkles size={17}/><div><span>TODAY AT A GLANCE</span><strong>Here’s what’s ahead.</strong></div></div>
                       {academicBriefing.loading?<p className="briefing-loading">I’m checking your calendar and academic workload…</p>:<>
                         <div className="briefing-availability"><div><span>AVAILABLE STUDY TIME</span><strong>{academicBriefing.availableHours} <small>hours</small></strong></div><p><CalendarDays size={14}/>{academicBriefing.nextOpening}</p></div>
                         <div className="briefing-columns">
@@ -485,7 +485,7 @@ function App() {
 
               <section className="workload-section">
                 <div className="section-heading">
-                  <div><div className="eyebrow">IN YOUR ORBIT</div><h2>Priority tasks</h2></div>
+                  <div><div className="eyebrow">ON YOUR PLATE</div><h2>Priority tasks</h2></div>
                   <button className="text-button" onClick={() => setActive('My tasks')}>All tasks <ArrowRight size={14}/></button>
                 </div>
                 <div className="workload-layout">
@@ -505,8 +505,8 @@ function App() {
                     <button className="add-task" onClick={() => setActive('My tasks')}><Plus size={15}/> Add a task</button>
                   </div>
                   <aside className="next-step">
-                    <div className="next-step-top"><span className="eyebrow">A GENTLE NUDGE</span><span className="nudge-icon"><Sparkles size={15}/></span></div>
-                    <p>Start with one thing. Give it your attention, and let the rest wait for a moment.</p>
+                    <div className="next-step-top"><span className="eyebrow">A PLACE TO START</span><span className="nudge-icon"><Sparkles size={15}/></span></div>
+                    <p>Choose one priority, give it a focused start, and let the rest of your plan follow.</p>
                     <button onClick={() => setActive('My tasks')}>Find your next step <ArrowRight size={14}/></button>
                   </aside>
                 </div>
