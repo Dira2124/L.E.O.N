@@ -75,7 +75,9 @@ export function CalendarPage({userId,accessToken}:{userId:string;accessToken:str
   const startNew=(d:Date)=>{setEditing(null);setForm(blank(d));setError('');setOpen(true)}
   const edit=(e:EventRow)=>{if(e.source_kind==='external_integration')return;setEditing(e.id);setForm({title:e.title,description:e.description||'',event_type:e.event_type,allDay:!!e.start_date,start:e.starts_at?localInput(new Date(e.starts_at)):localInput(new Date()),end:e.ends_at?localInput(new Date(e.ends_at)):localInput(new Date(Date.now()+3600000)),startDate:e.start_date||key(focus),endDate:e.end_date_exclusive||key(day(focus,1)),category:e.category_id||''});setError('');setOpen(true)}
   async function save(ev:FormEvent<HTMLFormElement>){
-    ev.preventDefault();setSaving(true);setError('')
+    ev.preventDefault()
+    if(editing && !window.confirm('Save these changes to this LEON calendar event? The existing event details will be replaced.'))return
+    setSaving(true);setError('')
     if(form.allDay?form.endDate<=form.startDate:new Date(form.end)<=new Date(form.start)){setError(form.allDay?'End date must be after start date.':'End time must be after start time.');setSaving(false);return}
     const base={title:form.title.trim(),description:form.description.trim()||null,event_type:form.event_type,category_id:form.category||null,timezone_id:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',last_modified_by_kind:'student'}
     const values=form.allDay?{...base,starts_at:null,ends_at:null,start_date:form.startDate,end_date_exclusive:form.endDate}:{...base,starts_at:new Date(form.start).toISOString(),ends_at:new Date(form.end).toISOString(),start_date:null,end_date_exclusive:null}
