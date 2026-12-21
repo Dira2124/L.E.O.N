@@ -99,6 +99,7 @@ def _course_details(text: str) -> dict[str, Any]:
             match = re.search(r"\b(?:Course title|Course)\s*:?\s+(.+)$", line, re.I)
             if match:
                 candidate = _clean(match.group(1))
+                candidate = re.split(r"\\s+(?:Delivery|Start date|Target date|Daily commitment|Status|Credential|Use)\\b", candidate, maxsplit=1, flags=re.I)[0].strip()
                 if len(candidate) >= 5 and not candidate.lower().startswith(("delivery", "start date", "target date")):
                     title = candidate
                     break
@@ -190,8 +191,9 @@ def _plan_from_headings(text: str, year: int | None) -> list[dict[str, Any]]:
                 continue
             if re.match(r"^(DAY\s+\d+|LEON\s*\|)", line, re.I):
                 continue
-            if line.startswith(("•", "-", "–")) or detail_lines:
-                detail_lines.append(line.lstrip("•-– ").strip())
+            if re.match(r"^(Daily study routine|LEON task setup|Alignment and limitations|Resume / co-op evidence|Sources and planning assumptions|Required Projects|Required Materials and Technologies|Assessments and Activities|Completion Criteria|Course Link and Notes)$", line, re.I):
+                break
+            detail_lines.append(line.lstrip("•-– ").strip())
         description = "\n".join(part for part in detail_lines + ([milestone] if milestone else []) if part)
         items.append({
             "title": f"Day {day_number} — {focus}",
