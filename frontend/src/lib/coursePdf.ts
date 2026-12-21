@@ -22,7 +22,7 @@ export type ExtractedCourse = {
   uncertainties: string[]
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || 'https://l-e-o-n.onrender.com').replace(/\\/+$/, '')
+const API_BASE_URL = (() => {\n  let value = import.meta.env.VITE_API_BASE_URL?.trim() || 'https://l-e-o-n.onrender.com'\n  while (value.endsWith('/')) value = value.slice(0, -1)\n  return value\n})()
 
 export async function extractCoursePdf(file: File, accessToken: string): Promise<ExtractedCourse> {
   if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
