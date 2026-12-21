@@ -79,10 +79,20 @@ def _read_text(filename: str, data: bytes) -> tuple[str, list[list[list[str]]]]:
     raise ValueError("Please upload a PDF, Word document (.docx), or plain-text file.")
 
 
-def _course_details(text: str) -> dict[str, Any]:
+def _course_details(text: str, tables: list[list[list[str]]]) -> dict[str, Any]:
     lines = [_clean(line) for line in text.splitlines() if _clean(line)]
     course_code: str | None = None
     title: str | None = None
+
+    for table in tables:
+        for row in table:
+            if len(row) >= 2 and _clean(row[0]).lower() in {"course", "course title"}:
+                candidate = _clean(row[1])
+                if candidate:
+                    title = candidate
+                    break
+        if title:
+            break
 
     code_line = next(
         (line for line in lines if re.search(r"\b[A-Z]{2,6}\s*\d{2,4}[A-Z]?\s*[—–-]", line)),
@@ -92,7 +102,8 @@ def _course_details(text: str) -> dict[str, Any]:
         match = re.search(r"\b([A-Z]{2,6})\s*(\d{2,4}[A-Z]?)\s*[—–-]\s*(.+)$", code_line)
         if match:
             course_code = f"{match.group(1).upper()} {match.group(2).upper()}"
-            title = _clean(match.group(3))
+            if not title:
+                title = _clean(match.group(3))
 
     if not title:
         for line in lines:
@@ -217,7 +228,7 @@ def extract_learning_plan(filename: str, data: bytes) -> dict[str, Any] | None:
         raise ValueError("No readable text was found in this document. Scanned PDFs need OCR.")
 
     is_learning_plan = bool(re.search(
-        r"learning plan|study plan|plan period|plan window|daily study commitment|course preparation",
+        r"learning plan|study plan|course plan|certification plan|plan period|plan window|daily study commitment|course preparation",
         text,
         re.I,
     ))
@@ -225,7 +236,7 @@ def extract_learning_plan(filename: str, data: bytes) -> dict[str, Any] | None:
         return None
 
     year = _year_from_text(text)
-    course = _course_details(text)
+    course = _course_details(text, tables)
     study_plan = _plan_from_tables(tables, year)
     if not study_plan:
         study_plan = _plan_from_headings(text, year)
