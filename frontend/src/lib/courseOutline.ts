@@ -35,14 +35,22 @@ export async function extractCourseOutline(file: File, accessToken: string): Pro
   const body = new FormData()
   body.append('file', file)
   let response: Response
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 90_000)
   try {
     response = await fetch(`${apiBaseUrl}/api/courses/extract-outline`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}` },
       body,
+      signal: controller.signal,
     })
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error('Document analysis timed out. The backend may still be waking up; please try again.')
+    }
     throw new Error('Could not reach LEON. Check that the backend is running and try again.')
+  } finally {
+    window.clearTimeout(timeout)
   }
   let payload: unknown
   try { payload = await response.json() } catch { throw new Error('LEON returned an unreadable response.') }
