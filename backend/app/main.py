@@ -5,6 +5,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.config import (
@@ -130,7 +131,7 @@ async def extract_pdf_course(
 ):
     try:
         data = await file.read(20 * 1024 * 1024 + 1)
-        return extract_pdf_course_details(file.filename or "course.pdf", data)
+        return await run_in_threadpool(extract_pdf_course_details, file.filename or "course.pdf", data)
     except AIServiceError as error:
         raise HTTPException(status_code=error.status_code, detail=error.detail) from None
     finally:
