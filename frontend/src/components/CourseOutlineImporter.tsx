@@ -57,6 +57,14 @@ export function CourseOutlineImporter({ onComplete, onClose }: { onComplete: () 
         })
         if (saveError) throw saveError
       }
+      for (const item of draft.study_plan ?? []) {
+        const { error: saveError } = await db.from('tasks').insert({
+          user_id: user.id, course_id: courseId, title: item.title,
+          description: item.description, due_on: item.due_on,
+          status: 'open', priority: 'normal',
+        })
+        if (saveError) throw saveError
+      }
       const days: Record<string, string> = { Monday: 'MO', Tuesday: 'TU', Wednesday: 'WE', Thursday: 'TH', Friday: 'FR', Saturday: 'SA', Sunday: 'SU' }
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
       for (const meeting of draft.class_meetings.filter(item => !item.section || item.section === section)) {
@@ -87,7 +95,7 @@ export function CourseOutlineImporter({ onComplete, onClose }: { onComplete: () 
     <label className="outline-upload"><FileUp size={16}/>{busy ? 'Working…' : 'Choose course outline'}<input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" disabled={busy} onChange={event => void analyse(event.target.files?.[0])}/></label>
     {error && <p className="academic-error" role="alert">{error}</p>}
     {draft && <>
-      <div className="outline-review-heading"><strong>Review extracted information</strong><span>{draft.assignments.length + draft.exams.length} assessments · {draft.readings.length} readings · {selectedMeetings.length} meetings for selected section</span></div>
+      <div className="outline-review-heading"><strong>Review extracted information</strong><span>{draft.assignments.length + draft.exams.length} assessments · {draft.readings.length} readings · {(draft.study_plan ?? []).length} study milestones · {selectedMeetings.length} meetings for selected section</span></div>
       <label>Course title<input value={title} onChange={event => setTitle(event.target.value)}/></label>
       <label>Course code<input value={code} onChange={event => setCode(event.target.value)}/></label>
       <label>Section
@@ -97,7 +105,7 @@ export function CourseOutlineImporter({ onComplete, onClose }: { onComplete: () 
       </label>
       <label>Instructor<input value={instructor} onChange={event => setInstructor(event.target.value)}/></label>
       <div className="outline-review-list">
-        {([['Assignments', draft.assignments], ['Exams', draft.exams], ['Readings', draft.readings], ['Class meetings', selectedMeetings]] as const).map(([label, items]) => <div key={label}><strong>{label} ({items.length})</strong>{items.map((item, index) => <p key={index}>{item.title || title}<small>{'due_on' in item ? item.due_on || item.description || 'No date extracted' : [item.weekday, item.start_time && item.end_time ? item.start_time + ' to ' + item.end_time : '', item.location].filter(Boolean).join(' · ') || 'Schedule needs review'}</small></p>)}</div>)}
+        {([['Assignments', draft.assignments], ['Exams', draft.exams], ['Readings', draft.readings], ['Study plan', draft.study_plan ?? []], ['Class meetings', selectedMeetings]] as const).map(([label, items]) => <div key={label}><strong>{label} ({items.length})</strong>{items.map((item, index) => <p key={index}>{item.title || title}<small>{'due_on' in item ? item.due_on || item.description || 'No date extracted' : [item.weekday, item.start_time && item.end_time ? item.start_time + ' to ' + item.end_time : '', item.location].filter(Boolean).join(' · ') || 'Schedule needs review'}</small></p>)}</div>)}
       </div>
       {draft.uncertainties.length > 0 && <div className="outline-uncertainties"><strong>Needs your attention</strong>{draft.uncertainties.map((item, index) => <p key={index}>{item}</p>)}</div>}
       <button className="academic-save" disabled={busy || !title.trim()} onClick={() => void approve()}>{busy ? <LoaderCircle className="thinking-spinner" size={15}/> : null} Approve and import course</button>
