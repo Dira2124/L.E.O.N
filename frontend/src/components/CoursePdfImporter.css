@@ -1,0 +1,41 @@
+.diya-pdf-panel{margin-top:28px;padding:clamp(20px,3vw,32px);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:22px;background:var(--panel,rgba(255,255,255,.035));color:var(--text,inherit)}
+.diya-pdf-heading,.diya-pdf-result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.diya-pdf-heading h2{margin:7px 0;font-size:clamp(24px,3vw,32px);letter-spacing:-.04em}
+.diya-pdf-heading p,.diya-pdf-result-top p{max-width:680px;margin:0;color:var(--muted,#9da8b6);line-height:1.65}
+.diya-pdf-eyebrow{font-size:10px;font-weight:750;letter-spacing:.16em;color:var(--accent,#75d9ce)}
+.diya-pdf-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;color:var(--accent,#75d9ce);background:color-mix(in srgb,var(--accent,#75d9ce) 13%,transparent)}
+.diya-pdf-upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px;padding:18px;border:1px dashed color-mix(in srgb,var(--accent,#75d9ce) 50%,transparent);border-radius:16px;cursor:pointer;color:var(--text,inherit)}
+.diya-pdf-upload span{font-weight:700}
+.diya-pdf-upload small{flex-basis:100%;padding-left:29px;color:var(--muted,#9da8b6)}
+.diya-pdf-upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.diya-pdf-spinner{animation:diya-spin 1s linear infinite}
+@keyframes diya-spin{to{transform:rotate(360deg)}}
+.diya-pdf-error,.diya-pdf-notes{margin-top:16px;padding:14px 16px;border:1px solid rgba(232,157,110,.35);border-radius:12px;background:rgba(232,157,110,.07);color:var(--text,inherit)}
+.diya-pdf-status,.diya-pdf-empty,.diya-pdf-disclaimer{color:var(--muted,#9da8b6);line-height:1.6}
+.diya-pdf-results{margin-top:28px}
+.diya-pdf-result-top h3{margin:7px 0;font-size:23px;letter-spacing:-.03em}
+.diya-pdf-secondary,.diya-pdf-reset{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--line,rgba(255,255,255,.15));border-radius:10px;background:transparent;color:var(--text,inherit);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.diya-pdf-course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px}
+.diya-pdf-course-field{padding:13px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px}
+.diya-pdf-course-field span,.diya-pdf-course-field strong{display:block}
+.diya-pdf-course-field span{margin-bottom:6px;color:var(--muted,#9da8b6);font-size:11px}
+.diya-pdf-course-field strong{font-size:13px}
+.diya-pdf-description{color:var(--muted,#9da8b6);line-height:1.6}
+.diya-pdf-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 10px}
+.diya-pdf-section-title h3{margin:0;font-size:16px}
+.diya-pdf-section-title span{color:var(--muted,#9da8b6);font-size:12px}
+.diya-pdf-assignment-list{display:grid;gap:8px}
+.diya-pdf-assignment{display:flex;justify-content:space-between;gap:16px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px}
+.diya-pdf-assignment strong{font-size:13px}
+.diya-pdf-assignment p{margin:6px 0;color:var(--muted,#9da8b6);font-size:12px;line-height:1.5}
+.diya-pdf-assignment small,.diya-pdf-details small{color:var(--muted,#9da8b6);font-size:10px;text-transform:capitalize}
+.diya-pdf-due{flex:0 0 auto;align-self:flex-start;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--accent,#75d9ce) 12%,transparent);font-size:11px;font-weight:700}
+.diya-pdf-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
+.diya-pdf-details>div{padding:13px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:11px}
+.diya-pdf-details strong{font-size:12px}
+.diya-pdf-details p{margin:7px 0;color:var(--muted,#9da8b6);font-size:12px;line-height:1.5}
+.diya-pdf-notes strong{font-size:12px}
+.diya-pdf-notes p{margin:7px 0 0;font-size:12px;line-height:1.5}
+.diya-pdf-reset{margin-top:18px}
+.diya-pdf-disclaimer{font-size:11px}
+@media(max-width:600px){.diya-pdf-result-top,.diya-pdf-assignment{flex-direction:column}.diya-pdf-due{align-self:flex-start}}
