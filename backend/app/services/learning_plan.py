@@ -23,16 +23,16 @@ _MONTHS = {
 
 
 def _clean(value: str | None) -> str:
-    return re.sub(r"\\s+", " ", value or "").strip(" \\t|•·-:")
+    return re.sub(r"\s+", " ", value or "").strip(" \t|•·-:")
 
 
 def _date_value(raw: str, default_year: int | None) -> str | None:
     value = _clean(raw)
-    iso = re.search(r"\\b(20\\d{2})[-/](\\d{1,2})[-/](\\d{1,2})\\b", value)
+    iso = re.search(r"\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b", value)
     month = re.search(
-        r"\\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+        r"\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
         r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
-        r"\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d{2}))?\\b",
+        r"\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d{2}))?\b",
         value,
         re.I,
     )
@@ -67,10 +67,10 @@ def _read_text(filename: str, data: bytes) -> tuple[str, list[list[list[str]]]]:
                 except Exception:
                     # Text extraction remains useful when a PDF has no detectable tables.
                     pass
-            return "\\n".join(pages), tables
+            return "\n".join(pages), tables
     if suffix == ".docx":
         doc = Document(io.BytesIO(data))
-        text = "\\n".join(paragraph.text for paragraph in doc.paragraphs)
+        text = "\n".join(paragraph.text for paragraph in doc.paragraphs)
         for table in doc.tables:
             tables.append([[_clean(cell.text) for cell in row.cells] for row in table.rows])
         return text, tables
@@ -85,18 +85,18 @@ def _course_details(text: str) -> dict[str, Any]:
     title: str | None = None
 
     code_line = next(
-        (line for line in lines if re.search(r"\\b[A-Z]{2,6}\\s*\\d{2,4}[A-Z]?\\s*[—–-]", line)),
+        (line for line in lines if re.search(r"\b[A-Z]{2,6}\s*\d{2,4}[A-Z]?\s*[—–-]", line)),
         "",
     )
     if code_line:
-        match = re.search(r"\\b([A-Z]{2,6})\\s*(\\d{2,4}[A-Z]?)\\s*[—–-]\\s*(.+)$", code_line)
+        match = re.search(r"\b([A-Z]{2,6})\s*(\d{2,4}[A-Z]?)\s*[—–-]\s*(.+)$", code_line)
         if match:
             course_code = f"{match.group(1).upper()} {match.group(2).upper()}"
             title = _clean(match.group(3))
 
     if not title:
         for line in lines:
-            match = re.search(r"\\b(?:Course title|Course)\\s*:?\\s+(.+)$", line, re.I)
+            match = re.search(r"\b(?:Course title|Course)\s*:?\s+(.+)$", line, re.I)
             if match:
                 candidate = _clean(match.group(1))
                 if len(candidate) >= 5 and not candidate.lower().startswith(("delivery", "start date", "target date")):
@@ -131,7 +131,7 @@ def _course_details(text: str) -> dict[str, Any]:
 
 
 def _year_from_text(text: str) -> int | None:
-    match = re.search(r"\\b20\\d{2}\\b", text[:5000])
+    match = re.search(r"\b20\d{2}\b", text[:5000])
     return int(match.group(0)) if match else None
 
 
@@ -152,11 +152,11 @@ def _plan_from_tables(tables: list[list[list[str]]], year: int | None) -> list[d
             milestone = _clean(row[3]) if len(row) > 3 else ""
             if not (first or focus or activities):
                 continue
-            day_match = re.search(r"Day\\s*(\\d+)", first, re.I)
+            day_match = re.search(r"Day\s*(\d+)", first, re.I)
             day_label = f"Day {day_match.group(1)}" if day_match else first
             due_on = _date_value(first, year)
             title = " — ".join(part for part in (day_label, focus) if part)
-            description = "\\n".join(part for part in (activities, ("Milestone: " + milestone) if milestone else "") if part)
+            description = "\n".join(part for part in (activities, ("Milestone: " + milestone) if milestone else "") if part)
             if title:
                 items.append({"title": title, "description": description or None, "due_on": due_on})
     return items
@@ -166,8 +166,8 @@ def _plan_from_headings(text: str, year: int | None) -> list[dict[str, Any]]:
     lines = [_clean(line) for line in text.splitlines()]
     starts: list[tuple[int, int, str, str | None]] = []
     pattern = re.compile(
-        r"^DAY\\s+(\\d+)\\s*[—–-]\\s*(?:[A-Z]{2,9},?\\s+)?"
-        r"([A-Z][a-z]{2,8})\\.?\\s+(\\d{1,2})\\s*\\|\\s*(.+)$",
+        r"^DAY\s+(\d+)\s*[—–-]\s*(?:[A-Z]{2,9},?\s+)?"
+        r"([A-Z][a-z]{2,8})\.?\s+(\d{1,2})\s*\|\s*(.+)$",
         re.I,
     )
     for index, line in enumerate(lines):
@@ -183,16 +183,16 @@ def _plan_from_headings(text: str, year: int | None) -> list[dict[str, Any]]:
         detail_lines: list[str] = []
         milestone = ""
         for line in lines[line_index + 1:end]:
-            if not line or re.match(r"^(LEON\\s*\\||Page\\s+\\d+|DAY / DATE)", line, re.I):
+            if not line or re.match(r"^(LEON\s*\||Page\s+\d+|DAY / DATE)", line, re.I):
                 continue
             if re.match(r"^Deliverable:", line, re.I):
                 milestone = line
                 continue
-            if re.match(r"^(DAY\\s+\\d+|LEON\\s*\\|)", line, re.I):
+            if re.match(r"^(DAY\s+\d+|LEON\s*\|)", line, re.I):
                 continue
             if line.startswith(("•", "-", "–")) or detail_lines:
                 detail_lines.append(line.lstrip("•-– ").strip())
-        description = "\\n".join(part for part in detail_lines + ([milestone] if milestone else []) if part)
+        description = "\n".join(part for part in detail_lines + ([milestone] if milestone else []) if part)
         items.append({
             "title": f"Day {day_number} — {focus}",
             "description": description or None,
