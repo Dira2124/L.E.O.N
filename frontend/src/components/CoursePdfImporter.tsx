@@ -33,7 +33,8 @@ export function CoursePdfImporter() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = (filename.replace(/\\.pdf$/i, '') || 'course-extraction') + '-extracted.json'
+    const baseName = filename.toLowerCase().endsWith('.pdf') ? filename.slice(0, -4) : filename
+    link.download = (baseName || 'course-extraction') + '-extracted.json'
     link.click()
     URL.revokeObjectURL(url)
   }
