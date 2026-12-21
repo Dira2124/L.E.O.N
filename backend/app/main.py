@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -15,6 +15,7 @@ from app.config import (
 )
 from app.auth import get_current_supabase_user
 from app.services.ai import AIServiceError, ConversationTurn, get_ai_provider
+from app.services.pdf_course_extractor import extract_pdf_course_details
 
 app = FastAPI(
     title="LEON API",
@@ -120,6 +121,20 @@ def ai_chat(
         ) from None
 
     return ChatResponse(reply=reply, model=provider.model)
+
+
+@app.post("/api/courses/extract-pdf")
+async def extract_pdf_course(
+    file: UploadFile = File(...),
+    _user: dict = Depends(get_current_supabase_user),
+):
+    try:
+        data = await file.read(20 * 1024 * 1024 + 1)
+        return extract_pdf_course_details(file.filename or "course.pdf", data)
+    except AIServiceError as error:
+        raise HTTPException(status_code=error.status_code, detail=error.detail) from None
+    finally:
+        await file.close()
 
 
 @app.get("/api/v1")
