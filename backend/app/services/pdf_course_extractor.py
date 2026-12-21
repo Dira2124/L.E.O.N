@@ -126,6 +126,8 @@ def extract_pdf_course_details(filename: str, data: bytes) -> dict[str, Any]:
         raise AIServiceError(422, "The uploaded PDF is empty.")
     if len(data) > MAX_PDF_BYTES:
         raise AIServiceError(413, "Please keep PDFs under 20 MB.")
+    if b"%PDF-" not in data[:1024]:
+        raise AIServiceError(422, "This file does not appear to be a valid PDF.")
 
     config = get_gemini_config()
     provider = GeminiProvider(config)
