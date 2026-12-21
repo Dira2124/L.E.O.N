@@ -99,7 +99,7 @@ def _course_details(text: str) -> dict[str, Any]:
             match = re.search(r"\b(?:Course title|Course)\s*:?\s+(.+)$", line, re.I)
             if match:
                 candidate = _clean(match.group(1))
-                candidate = re.split(r"\\s+(?:Delivery|Start date|Target date|Daily commitment|Status|Credential|Use)\\b", candidate, maxsplit=1, flags=re.I)[0].strip()
+                candidate = re.split(r"\s+(?:Delivery|Start date|Target date|Daily commitment|Status|Credential|Use)\b", candidate, maxsplit=1, flags=re.I)[0].strip()
                 if len(candidate) >= 5 and not candidate.lower().startswith(("delivery", "start date", "target date")):
                     title = candidate
                     break
