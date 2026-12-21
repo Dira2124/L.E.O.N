@@ -19,6 +19,7 @@ from app.auth import get_current_supabase_user
 from app.services.academic_context import get_academic_context
 from app.services.ai import AIServiceError, ConversationTurn, get_ai_provider
 from app.services.course_outline import extract_course_outline
+from app.services.learning_plan import extract_learning_plan
 from app.services import google_calendar
 
 app = FastAPI(
@@ -169,7 +170,14 @@ async def extract_outline(
         data = await file.read(12 * 1024 * 1024 + 1)
         if len(data) > 12 * 1024 * 1024:
             raise AIServiceError(413, "That file is too large. Please keep course outlines under 12 MB.")
-        return extract_course_outline(file.filename or "outline.txt", data)
+        filename = file.filename or "outline.txt"
+        try:
+            learning_plan = extract_learning_plan(filename, data)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from None
+        if learning_plan is not None:
+            return learning_plan
+        return extract_course_outline(filename, data)
     except AIServiceError as error:
         raise HTTPException(status_code=error.status_code, detail=error.detail) from None
     finally:
