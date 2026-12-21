@@ -136,3 +136,17 @@ This is a foundation scaffold, not a finished product. The dashboard uses illust
 3. Treat university-platform content as untrusted input.
 4. Enforce user permissions on the backend, not only in the interface.
 5. Do not store university passwords or expose provider API keys in the browser.
+
+## Diya's Personal — PDF course reader
+
+The `diya-personal` branch adds an authenticated PDF extraction workflow to the Courses page. It uses Gemini's multimodal PDF input so it can inspect both selectable text and scanned/image-only pages.
+
+- Upload PDF course outlines, syllabi, study plans, certification roadmaps, assignment briefs and similar documents.
+- Extract course identity, instructor, institution, term, course details, assignments, exams, quizzes, projects, readings and dated study milestones.
+- Preserve ambiguous dates as source wording rather than inventing a year.
+- Include page references and an uncertainty list for manual review.
+- Download the structured extraction as JSON.
+
+The API endpoint is `POST /api/courses/extract-pdf` and requires a valid Supabase bearer token. PDFs are limited to 20 MB. The extractor returns a review draft only; it does not automatically write records to Supabase. Review extracted dates and details against the source PDF before using them.
+
+Set `GOOGLE_API_KEY`, `GEMINI_MODEL`, and the existing Supabase backend environment variables as described above. Install backend dependencies with `python -m pip install -r backend/requirements.txt`.
