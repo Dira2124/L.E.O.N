@@ -23,6 +23,7 @@ export type CourseOutlineDraft = {
   exams: OutlineItem[]
   class_meetings: OutlineMeeting[]
   uncertainties: string[]
+  study_plan?: OutlineItem[]
 }
 
 let apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim() || 'https://l-e-o-n.onrender.com'
